@@ -32,7 +32,7 @@ graph LR
   end
 
   EHR --> PAWM
-  SCANNER -->|"DPIA"| IMA
+  SCANNER -->|"DPIA [LAB-83], [LAB-85]"| IMA
   IMA --> PAWM
   IMA --> DAWM
   PAWM --> DAWM

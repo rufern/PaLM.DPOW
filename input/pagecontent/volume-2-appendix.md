@@ -363,7 +363,7 @@ OBX is used in two distinct contexts in DPOW.
 
 #### A.10.1 OBX for Specimen Preparation Metadata ([LAB-100])
 
-One or more OBX segments SHALL follow the SPM segment in [LAB-100] to convey fixative (specimen level), embedding medium (block level), and staining (slide level) information. This replaces the former use of SPM-6 and aligns with DPIA (IHE PaLM DPIA Rev 1.4, Section 3 and Appendix A.2).
+One or more OBX segments SHALL follow the SPM segment in [LAB-100] to convey fixative (specimen level), embedding medium (block level), and staining (slide level) information. This replaces the former use of SPM-6 and aligns with DPIA (IHE PaLM DPIA Rev 1.5, Section 3 and Appendix A.2).
 
 SPM-6 SHALL NOT be used for this purpose in DPOW (consistent with DPIA).
 
