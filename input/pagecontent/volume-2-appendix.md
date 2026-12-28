@@ -15,107 +15,164 @@ All DPOW transactions leverage a constrained profile of HL7 `OML^O21`. The `OML^
 
 ## Appendix A - Common HL7 Message Segments for DPOW Transactions
 
-The following segment definitions apply to all DPOW transactions. Usage codes: **R** Required, **RE** Required but may be empty, **O** Optional, **C** Conditional, **X** Not supported.
+This appendix defines the DPOW message abstract syntax and the HL7 v2 segments used across the DPOW transactions. Not every segment appears in every message profile; the static definition tables below show which segments each profile carries. Field-level conformance is expressed with the HL7 v2 Usage codes defined in [Conformance Expectations](index.html#conformance-expectations) - DPOW uses **R**, **RE**, and **O**.
 
 ### Message Abstract Syntax
 
-Every DPOW transaction uses a constrained HL7 v2.5.1 `OML^O21` message; the response is `ORL^O22`. The trees below give the abstract syntax for each message profile - identified by MSH-21 - showing each segment and segment group with its cardinality `[min..max]` (`0` = optional, `*` = repeatable). Indentation shows segment-group nesting, following the standard `OML^O21` groups (PATIENT, PATIENT_VISIT, ORDER, TIMING, OBSERVATION_REQUEST, OBSERVATION, SPECIMEN). Message profiles that share the same abstract syntax are listed together. The overall structure and the placement of the pre-adopted `PRT` segment is subject to validation (see WI-DPOW-01).
+Every DPOW transaction uses a constrained HL7 v2.5.1 `OML^O21` message; the response is `ORL^O22`. The static definition tables below give the abstract syntax for each message profile - identified by MSH-21 - listing each segment and segment group with its usage and cardinality `[min..max]` (`0` = optional, `*` = repeatable). Segment groups are delimited by `--- GROUP begin` and `--- GROUP end` rows and follow the standard `OML^O21` groups (PATIENT, PATIENT_VISIT, ORDER, TIMING, OBSERVATION_REQUEST, OBSERVATION, SPECIMEN). Following the HL7 abstract syntax convention used in DPIA, `[ ]` encloses an optional segment or segment group, `{ }` a repeating one, and `[{ }]` an optional repeating one; a required non-repeating group carries no delimiter. Message profiles that share the same abstract syntax are listed together.
 
 **Physical Asset Registration** - `DPOW-SPECIMEN^IHE`, `DPOW-BLOCK^IHE`, `DPOW-SLIDE^IHE` (Physical Asset Registration [LAB-100])
 
-```
-MSH                       [1..1]
-PATIENT                   [1..1]
-  PID                     [1..1]
-  PATIENT_VISIT           [0..1]
-    PV1                   [1..1]
-ORDER                     [1..1]
-  ORC                     [1..1]
-  TIMING                  [0..1]
-    TQ1                   [1..1]
-  OBSERVATION_REQUEST     [1..1]
-    OBR                   [1..1]
-    NTE                   [0..*]
-    PRT                   [0..*]   pathologist / participants
-    SPECIMEN              [1..1]
-      SPM                 [1..1]
-      OBX                 [0..*]   fixative / embedding / stain
-      SAC                 [0..1]
-      NTE                 [0..*]
-```
+<p id="tA-1" class="tableTitle"><strong>Table 2:A-1: OML^O21 Static Definition - Physical Asset Registration [LAB-100]</strong></p>
+
+| Segment | Meaning | Usage | Card. | HL7 chapter |
+|---|---|---|---|---|
+| MSH | Message Header | R | [1..1] | 2 |
+| | --- PATIENT begin | R | [1..1] | |
+| PID | Patient Identification | R | [1..1] | 3 |
+| [ | --- PATIENT_VISIT begin | RE | [0..1] | |
+| PV1 | Patient Visit | R | [1..1] | 3 |
+| ] | --- PATIENT_VISIT end | | | |
+| | --- PATIENT end | | | |
+| | --- ORDER begin | R | [1..1] | |
+| ORC | Common Order | R | [1..1] | 4 |
+| [ | --- TIMING begin | RE | [0..1] | |
+| TQ1 | Timing/Quantity | R | [1..1] | 4 |
+| ] | --- TIMING end | | | |
+| | --- OBSERVATION_REQUEST begin | R | [1..1] | |
+| OBR | Observation Request | R | [1..1] | 4 |
+| [{ NTE }] | Notes and Comments (order level) | RE | [0..*] | 2 |
+| [{ PRT }] | Participation (pathologist / participants)<sup>1</sup> | RE | [0..*] | 7 |
+| | --- SPECIMEN begin | R | [1..1] | |
+| SPM | Specimen | R | [1..1] | 7 |
+| [{ OBX }] | Observation/Result (fixative / embedding / stain) | RE | [0..*] | 7 |
+| [ SAC ] | Container Information | RE | [0..1] | 13 |
+| [{ NTE }] | Notes and Comments (container level) | RE | [0..*] | 2 |
+| | --- SPECIMEN end | | | |
+| | --- OBSERVATION_REQUEST end | | | |
+| | --- ORDER end | | | |
+{: .grid}
+
+Note 1: PRT is a pre-adoption from HL7 v2.7
 
 **Case Update** - `DPOW-CASE-UPDATE^IHE` (Case Update [LAB-101])
 
-```
-MSH                       [1..1]
-PATIENT                   [1..1]
-  PID                     [1..1]
-ORDER                     [1..1]
-  ORC                     [1..1]
-  OBSERVATION_REQUEST     [1..1]
-    OBR                   [1..1]
-    NTE                   [0..*]   case-level comments
-```
+<p id="tA-2" class="tableTitle"><strong>Table 2:A-2: OML^O21 Static Definition - Case Update [LAB-101]</strong></p>
+
+| Segment | Meaning | Usage | Card. | HL7 chapter |
+|---|---|---|---|---|
+| MSH | Message Header | R | [1..1] | 2 |
+| | --- PATIENT begin | R | [1..1] | |
+| PID | Patient Identification | R | [1..1] | 3 |
+| | --- PATIENT end | | | |
+| | --- ORDER begin | R | [1..1] | |
+| ORC | Common Order | R | [1..1] | 4 |
+| | --- OBSERVATION_REQUEST begin | R | [1..1] | |
+| OBR | Observation Request | R | [1..1] | 4 |
+| [{ NTE }] | Notes and Comments (case-level comments) | RE | [0..*] | 2 |
+| | --- OBSERVATION_REQUEST end | | | |
+| | --- ORDER end | | | |
+{: .grid}
 
 **Place Work Order** - `DPOW-PLACE-WO^IHE` (Place Work Order [LAB-102])
 
-```
-MSH                       [1..1]
-PATIENT                   [1..1]
-  PID                     [1..1]
-  PATIENT_VISIT           [0..1]
-    PV1                   [1..1]
-ORDER                     [1..1]
-  ORC                     [1..1]   ORC-1 = NW
-  TIMING                  [0..1]
-    TQ1                   [1..1]
-  OBSERVATION_REQUEST     [1..1]
-    OBR                   [1..1]
-    NTE                   [0..*]
-    SPECIMEN              [1..1]
-      SPM                 [1..1]   SPM-3 parent asset / SPM-2.1 placer temp ID
-```
+<p id="tA-3" class="tableTitle"><strong>Table 2:A-3: OML^O21 Static Definition - Place Work Order [LAB-102]</strong></p>
+
+| Segment | Meaning | Usage | Card. | HL7 chapter |
+|---|---|---|---|---|
+| MSH | Message Header | R | [1..1] | 2 |
+| | --- PATIENT begin | R | [1..1] | |
+| PID | Patient Identification | R | [1..1] | 3 |
+| [ | --- PATIENT_VISIT begin | RE | [0..1] | |
+| PV1 | Patient Visit | R | [1..1] | 3 |
+| ] | --- PATIENT_VISIT end | | | |
+| | --- PATIENT end | | | |
+| | --- ORDER begin | R | [1..1] | |
+| ORC | Common Order<sup>1</sup> | R | [1..1] | 4 |
+| [ | --- TIMING begin | RE | [0..1] | |
+| TQ1 | Timing/Quantity | R | [1..1] | 4 |
+| ] | --- TIMING end | | | |
+| | --- OBSERVATION_REQUEST begin | R | [1..1] | |
+| OBR | Observation Request | R | [1..1] | 4 |
+| [{ NTE }] | Notes and Comments | RE | [0..*] | 2 |
+| | --- SPECIMEN begin | R | [1..1] | |
+| SPM | Specimen<sup>2</sup> | R | [1..1] | 7 |
+| | --- SPECIMEN end | | | |
+| | --- OBSERVATION_REQUEST end | | | |
+| | --- ORDER end | | | |
+{: .grid}
+
+Note 1: ORC-1 Order Control SHALL be valued `NW`.
+
+Note 2: SPM-3 carries the parent asset identifier and SPM-2.1 the placer-assigned temporary identifier; see A.4.
 
 **Accept Work Order** - `DPOW-ACCEPT-WO^IHE` (Accept Work Order [LAB-103])
 
-```
-MSH                       [1..1]
-PATIENT                   [1..1]
-  PID                     [1..1]
-ORDER                     [1..1]
-  ORC                     [1..1]   ORC-5 = CM
-  OBSERVATION_REQUEST     [1..1]
-    OBR                   [1..1]
-    SPECIMEN              [1..1]
-      SPM                 [1..1]   SPM-2.1 placer / SPM-2.2 filler identifier
-```
+<p id="tA-4" class="tableTitle"><strong>Table 2:A-4: OML^O21 Static Definition - Accept Work Order [LAB-103]</strong></p>
+
+| Segment | Meaning | Usage | Card. | HL7 chapter |
+|---|---|---|---|---|
+| MSH | Message Header | R | [1..1] | 2 |
+| | --- PATIENT begin | R | [1..1] | |
+| PID | Patient Identification | R | [1..1] | 3 |
+| | --- PATIENT end | | | |
+| | --- ORDER begin | R | [1..1] | |
+| ORC | Common Order<sup>1</sup> | R | [1..1] | 4 |
+| | --- OBSERVATION_REQUEST begin | R | [1..1] | |
+| OBR | Observation Request | R | [1..1] | 4 |
+| | --- SPECIMEN begin | R | [1..1] | |
+| SPM | Specimen<sup>2</sup> | R | [1..1] | 7 |
+| | --- SPECIMEN end | | | |
+| | --- OBSERVATION_REQUEST end | | | |
+| | --- ORDER end | | | |
+{: .grid}
+
+Note 1: ORC-5 Order Status SHALL be valued `CM`.
+
+Note 2: SPM-2.1 carries the placer-assigned identifier and SPM-2.2 the filler-assigned definitive identifier; see A.4.
 
 **Image Availability Notification** - `DPOW-IMAGE-NOTIF^IHE` (Image Availability Notification [LAB-104])
 
-```
-MSH                       [1..1]
-PATIENT                   [1..1]
-  PID                     [1..1]
-ORDER                     [1..1]
-  ORC                     [1..1]
-  OBSERVATION_REQUEST     [1..1]
-    OBR                   [1..1]
-    SPECIMEN              [1..1]
-      SPM                 [1..1]
-      OBX                 [0..*]   Study / Series Instance UID (Value Type RP)
-```
+<p id="tA-5" class="tableTitle"><strong>Table 2:A-5: OML^O21 Static Definition - Image Availability Notification [LAB-104]</strong></p>
+
+| Segment | Meaning | Usage | Card. | HL7 chapter |
+|---|---|---|---|---|
+| MSH | Message Header | R | [1..1] | 2 |
+| | --- PATIENT begin | R | [1..1] | |
+| PID | Patient Identification | R | [1..1] | 3 |
+| | --- PATIENT end | | | |
+| | --- ORDER begin | R | [1..1] | |
+| ORC | Common Order | R | [1..1] | 4 |
+| | --- OBSERVATION_REQUEST begin | R | [1..1] | |
+| OBR | Observation Request | R | [1..1] | 4 |
+| | --- SPECIMEN begin | R | [1..1] | |
+| SPM | Specimen | R | [1..1] | 7 |
+| [{ OBX }] | Observation/Result (Study / Series Instance UID)<sup>1</sup> | RE | [0..*] | 7 |
+| | --- SPECIMEN end | | | |
+| | --- OBSERVATION_REQUEST end | | | |
+| | --- ORDER end | | | |
+{: .grid}
+
+Note 1: The OBX segments following SPM carry the Study and Series Instance UIDs with Value Type (OBX-2) `RP`; see A.10.2.
 
 **Acknowledgement** - `ORL^O22` (response to all DPOW transactions)
 
-```
-MSH                       [1..1]
-MSA                       [1..1]
-ERR                       [0..*]
-PATIENT                   [0..1]
-  PID                     [1..1]
-ORDER                     [0..*]
-  ORC                     [1..1]   e.g., ORC-1 = OK (accepted) / UA (cannot fulfil) for [LAB-102]
-```
+<p id="tA-6" class="tableTitle"><strong>Table 2:A-6: ORL^O22 Static Definition - Acknowledgement</strong></p>
+
+| Segment | Meaning | Usage | Card. | HL7 chapter |
+|---|---|---|---|---|
+| MSH | Message Header | R | [1..1] | 2 |
+| MSA | Message Acknowledgement | R | [1..1] | 2 |
+| [{ ERR }] | Error | RE | [0..*] | 2 |
+| [ | --- PATIENT begin | RE | [0..1] | |
+| PID | Patient Identification | R | [1..1] | 3 |
+| ] | --- PATIENT end | | | |
+| [{ | --- ORDER begin | RE | [0..*] | |
+| ORC | Common Order<sup>1</sup> | R | [1..1] | 4 |
+| }] | --- ORDER end | | | |
+{: .grid}
+
+Note 1: For [LAB-102], ORC-1 Order Control conveys the filler response, e.g. `OK` (accepted) or `UA` (cannot fulfil).
 
 ### A.1 MSH Segment
 
@@ -160,7 +217,7 @@ Profile Option Identifiers identify actor options (Volume 1); they are not messa
 
 > **Pre-adoption note:** ORC-34 was introduced in HL7 v2.9. Its use in DPOW (targeting HL7 v2.5.1) is a pre-adoption. Implementations SHALL declare support for this field.
 
-> **Pre-adoption note:** ORC-38 (Filler Order Group Number) was introduced in HL7 v2.9. Its use in DPOW (targeting HL7 v2.5.1) is a pre-adoption to carry the case accession number for DPIA alignment (see [Closed Issue 7](issues.html)); implementations SHALL declare support for this field.
+> **Pre-adoption note:** ORC-38 (Filler Order Group Number) was introduced in HL7 v2.9. Its use in DPOW (targeting HL7 v2.5.1) is a pre-adoption to carry the case accession number for DPIA alignment; implementations SHALL declare support for this field.
 
 | Value | Display Name | Comment |
 |---|---|---|
