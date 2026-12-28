@@ -98,7 +98,7 @@ This actor is realised by a digital pathology workflow orchestrator, usually a L
 
 #### 1:XX.1.1.3 Image Manager / Image Archive (IMA)
 
-The IMA stores digital pathology images and notifies the PAWM and DAWM of image availability and status changes. Refer to the IHE PaLM DPIA profile for the full definition of this actor's responsibilities in the image acquisition workflow. In the context of DPOW, the IMA:
+The IMA stores digital pathology images and notifies the PAWM and DAWM of image availability and status changes. In DPIA, this actor receives images through Slide Images Stored [LAB-83] and, optionally, the list of images through Completion Document Stored [LAB-85]. Refer to the IHE PaLM DPIA profile for the full definition of this actor's responsibilities in the image acquisition workflow. In the context of DPOW, the IMA:
 
 - Sends image availability notifications ([LAB-104]) to the PAWM and DAWM when a new whole slide image becomes available.
 - Sends de-association notifications ([LAB-104]) when a physical asset no longer has an image available associated with it.
@@ -377,8 +377,8 @@ sequenceDiagram
 
 ##### Use Case Description
 
-When a whole slide image becomes available in the IMA (following acquisition via DPIA), the IMA notifies the PAWM and DAWM. This enables the DAWM to update the case view and trigger further workflow steps. A subsequent Case Update [LAB-101] from the PAWM may follow (e.g., signalling that all expected images for the case have been imported).
-[LAB-104] is naturally linked to the IHE DPIA transaction "Completion Document Stored".
+When a whole slide image becomes available in the IMA, after it has been stored with Slide Images Stored [LAB-83] as defined in DPIA, the IMA notifies the PAWM and DAWM. This enables the DAWM to update the case view and trigger further workflow steps. A subsequent Case Update [LAB-101] from the PAWM may follow (e.g., signalling that all expected images for the case have been imported).
+When the DPIA Acquisition Complete Option is used, the IMA also receives a Completion Document Stored [LAB-85] message that lists the complete set of images for one scan of a slide. The IMA can use this list to check that all images have been stored before it sends [LAB-104]. Receipt of [LAB-85] alone does not mean that the images are available.
 
 - **Actors:** IMA (source), PAWM and DAWM (destinations)
 - **Transaction:** Image Availability Notification [LAB-104]
@@ -399,7 +399,7 @@ sequenceDiagram
   participant PAWM as PAWM
   participant DAWM as DAWM
 
-  Note over IMA: WSI acquisition complete
+  Note over IMA: WSI stored [LAB-83]
 
   IMA->>PAWM: [LAB-104] Image available
   IMA->>DAWM: [LAB-104] Image available
@@ -454,6 +454,8 @@ This section is informative, not normative. It is intended to put this profile i
 DPOW is designed to operate in conjunction with the IHE PaLM DPIA profile. DPIA covers the acquisition of digital images from physical glass slides. DPOW covers the upstream specimen registration workflow and the downstream image availability notification. Implementers should implement both profiles to achieve a complete end-to-end digital pathology workflow.
 
 The IMA actor in DPOW corresponds to the Image Manager / Image Archive actor in DPIA.
+
+As of DPIA Rev 1.5 (Trial Implementation, 2026-11-19), images flow from the Acquisition Modality to the IMA via Slide Images Stored [LAB-83], with Storage Commitment [RAD-10]. The IMA then sends Image Availability Notification [LAB-104] to the PAWM and DAWM. An Image Display retrieves the images with WADO-RS Retrieve Slide Image [LAB-84].
 
 ### 1:XX.6.2 Invoke Image Display (IID)
 
