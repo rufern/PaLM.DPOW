@@ -4,7 +4,7 @@ DPOW defines three actors - the **Physical Asset Workflow Manager (PAWM)**, the 
 
 <div markdown="1" class="stu-note">
 
-This supplement is a **Draft for Public Comment**. See the [significant changes and open/closed issues](issues.html).
+This supplement is a **Draft for Public Comment**. See the significant changes and open/closed issues.
 
 </div>
 
@@ -54,34 +54,34 @@ graph LR
 This guide is organized into the following sections:
 
 1. Volume 1: Profile Detail
-   1. [Introduction](volume-1.html)
-   1. [Actors, Transactions, and Content Modules](volume-1.html#actors-and-transactions)
-   1. [Actor Options](volume-1.html#actor-options)
-   1. [Required Actor Groupings](volume-1.html#required-groupings)
-   1. [Overview](volume-1.html#overview)
-   1. [Security Considerations](volume-1.html#security-considerations)
-   1. [Cross-Profile Considerations](volume-1.html#other-grouping)
+   1. Introduction
+   1. Actors, Transactions, and Content Modules
+   1. Actor Options
+   1. Required Actor Groupings
+   1. Overview
+   1. Security Considerations
+   1. Cross-Profile Considerations
 2. Volume 2: Transaction Detail
-   1. [Physical Asset Registration \[LAB-100\]](LAB-100.html)
-   1. [Case Update \[LAB-101\]](LAB-101.html)
-   1. [Place Work Order \[LAB-102\]](LAB-102.html)
-   1. [Accept Work Order \[LAB-103\]](LAB-103.html)
-   1. [Image Availability Notification \[LAB-104\]](LAB-104.html)
-   1. [Volume 2 Appendices](volume-2-appendix.html) - Message abstract syntax and common HL7 segment definitions
+   1. Physical Asset Registration [LAB-100]
+   1. Case Update [LAB-101]
+   1. Place Work Order [LAB-102]
+   1. Accept Work Order [LAB-103]
+   1. Image Availability Notification [LAB-104]
+   1. Volume 2 Appendices - Message abstract syntax and common HL7 segment definitions
 3. Volume 3: Content Modules - *Not applicable. DPOW defines no content modules.*
 4. Volume 4: National Extensions - *Not applicable. DPOW defines no national extensions.*
 5. Other
-   1. [Changes to Other IHE Specifications](other.html)
-   1. [Download and Analysis](download.html)
-   1. [Test Plan](testplan.html)
+   1. Changes to Other IHE Specifications
+   1. Download and Analysis
+   1. Test Plan
 
-See also the [Table of Contents](toc.html) and the index of [Artifacts](artifacts.html) defined as part of this implementation guide.
+See also the Table of Contents and the index of Artifacts defined as part of this implementation guide.
 
 ### Conformance Expectations
 
 IHE uses the normative words: "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "MAY", and "OPTIONAL" according to [standards conventions](https://profiles.ihe.net/GeneralIntro/ch-E.html).
 
-Because DPOW is an HL7 v2.5.1 messaging profile, conformance for individual message fields is additionally expressed using the HL7 v2 **Usage** codes in the segment tables of the [Volume 2 Appendices](volume-2-appendix.html):
+Because DPOW is an HL7 v2.5.1 messaging profile, conformance for individual message fields is additionally expressed using the HL7 v2 **Usage** codes in the segment tables of the Volume 2 Appendices:
 
 | Usage | Meaning |
 |---|---|

@@ -45,17 +45,17 @@ Table 1:XX.1-1 lists the transactions for each actor directly involved in the DP
 
 | Actor | Transaction | Optionality | Reference |
 |---|---|---|---|
-| Physical Asset Workflow Manager (PAWM) | Physical Asset Registration [LAB-100] | R | [PaLM TF-2: 3.LAB-100](LAB-100.html) |
-| | Case Update [LAB-101] | R | [PaLM TF-2: 3.LAB-101](LAB-101.html) |
-| | Place Work Order [LAB-102] | O (Note 1) | [PaLM TF-2: 3.LAB-102](LAB-102.html) |
-| | Accept Work Order [LAB-103] | O (Note 1) | [PaLM TF-2: 3.LAB-103](LAB-103.html) |
-| | Image Availability Notification [LAB-104] | R | [PaLM TF-2: 3.LAB-104](LAB-104.html) |
-| Digital Asset Workflow Manager (DAWM) | Physical Asset Registration [LAB-100] | R | [PaLM TF-2: 3.LAB-100](LAB-100.html) |
-| | Case Update [LAB-101] | R | [PaLM TF-2: 3.LAB-101](LAB-101.html) |
-| | Place Work Order [LAB-102] | O (Note 1) | [PaLM TF-2: 3.LAB-102](LAB-102.html) |
-| | Accept Work Order [LAB-103] | O (Note 1) | [PaLM TF-2: 3.LAB-103](LAB-103.html) |
-| | Image Availability Notification [LAB-104] | R | [PaLM TF-2: 3.LAB-104](LAB-104.html) |
-| Image Manager / Image Archive (IMA) | Image Availability Notification [LAB-104] | R | [PaLM TF-2: 3.LAB-104](LAB-104.html) |
+| Physical Asset Workflow Manager (PAWM) | Physical Asset Registration [LAB-100] | R | PaLM TF-2: 3.LAB-100 |
+| | Case Update [LAB-101] | R | PaLM TF-2: 3.LAB-101 |
+| | Place Work Order [LAB-102] | O (Note 1) | PaLM TF-2: 3.LAB-102 |
+| | Accept Work Order [LAB-103] | O (Note 1) | PaLM TF-2: 3.LAB-103 |
+| | Image Availability Notification [LAB-104] | R | PaLM TF-2: 3.LAB-104 |
+| Digital Asset Workflow Manager (DAWM) | Physical Asset Registration [LAB-100] | R | PaLM TF-2: 3.LAB-100 |
+| | Case Update [LAB-101] | R | PaLM TF-2: 3.LAB-101 |
+| | Place Work Order [LAB-102] | O (Note 1) | PaLM TF-2: 3.LAB-102 |
+| | Accept Work Order [LAB-103] | O (Note 1) | PaLM TF-2: 3.LAB-103 |
+| | Image Availability Notification [LAB-104] | R | PaLM TF-2: 3.LAB-104 |
+| Image Manager / Image Archive (IMA) | Image Availability Notification [LAB-104] | R | PaLM TF-2: 3.LAB-104 |
 {: .grid}
 
 Note 1: *Place Work Order [LAB-102] and Accept Work Order [LAB-103] are optional as a group (the Additional Work Order Option). If an actor implements either transaction, it SHALL implement both. See Section 1:XX.2.*
@@ -106,17 +106,17 @@ The IMA stores digital pathology images and notifies the PAWM and DAWM of image 
 
 The transactions in this profile are specified in detail in Volume 2:
 
-- [Physical Asset Registration \[LAB-100\]](LAB-100.html) - the PAWM registers a specimen, block, or slide and broadcasts its metadata to the DAWM.
-- [Case Update \[LAB-101\]](LAB-101.html) - the PAWM or DAWM synchronises case-level data (status and other case-level updates).
-- [Place Work Order \[LAB-102\]](LAB-102.html) - the DAWM orders additional work on a physical specimen.
-- [Accept Work Order \[LAB-103\]](LAB-103.html) - the PAWM notifies the DAWM that a work order has been accepted and fulfilled.
-- [Image Availability Notification \[LAB-104\]](LAB-104.html) - the IMA notifies availability or de-association of a WSI.
+- Physical Asset Registration [LAB-100] - the PAWM registers a specimen, block, or slide and broadcasts its metadata to the DAWM.
+- Case Update [LAB-101] - the PAWM or DAWM synchronises case-level data (status and other case-level updates).
+- Place Work Order [LAB-102] - the DAWM orders additional work on a physical specimen.
+- Accept Work Order [LAB-103] - the PAWM notifies the DAWM that a work order has been accepted and fulfilled.
+- Image Availability Notification [LAB-104] - the IMA notifies availability or de-association of a WSI.
 
 <a name="actor-options"> </a>
 
 ## 1:XX.2 DPOW Actor Options
 
-Options that may be selected for each actor in this profile are listed in Table 1:XX.2-1. Dependencies between options, when applicable, are specified in notes. Each option is assigned a Profile Option Identifier; Volume 2 uses this identifier to specify how the option is realised in the transactions (see the [Volume 2 Appendices](volume-2-appendix.html), Appendix A.1).
+Options that may be selected for each actor in this profile are listed in Table 1:XX.2-1. Dependencies between options, when applicable, are specified in notes. Each option is assigned a Profile Option Identifier; Volume 2 uses this identifier to specify how the option is realised in the transactions (see the Volume 2 Appendices, Appendix A.1).
 
 <p id="tXX.2-1" class="tableTitle"><strong>Table 1:XX.2-1: DPOW - Actors and Options</strong></p>
 
@@ -309,7 +309,7 @@ At key points in the case lifecycle, either the PAWM or DAWM sends a case-level 
 **Key parameters:**
 
 - Case status: high-level case state (in progress until the case is verified, then completed)
-- Case milestone: the workflow step the case has reached (grossing complete, pre-analytical complete, pathologist assigned, reading in progress, case verified); see the codes and their meanings in [3.LAB-101](LAB-101.html)
+- Case milestone: the workflow step the case has reached (grossing complete, pre-analytical complete, pathologist assigned, reading in progress, case verified); see the codes and their meanings in 3.LAB-101
 - Assigned pathologist and comments, where relevant
 
 ##### Process Flow
@@ -391,10 +391,10 @@ When the DPIA Acquisition Complete Option is used, the IMA also receives a Compl
 
 **Key parameters:**
 
+- Accession number of the case
 - Slide ID (as registered via [LAB-100])
 - Scan date/time
 - Image state: available
-- Optionally, references to the DICOM study and series, so that the receiving actor can retrieve the image
 
 ##### Process Flow
 
@@ -424,6 +424,7 @@ An image may need to be removed or flagged from the case view - for example, a 2
 
 **Key parameters:**
 
+- Accession number of the case
 - Slide ID (as registered via [LAB-100])
 - Image state: no longer available (removed or de-associated)
 
