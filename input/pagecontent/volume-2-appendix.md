@@ -15,7 +15,11 @@ All DPOW transactions leverage a constrained profile of HL7 `OML^O21`. The `OML^
 
 ## Appendix A - Common HL7 Message Segments for DPOW Transactions
 
-This appendix defines the DPOW message abstract syntax and the HL7 v2 segments used across the DPOW transactions. Not every segment appears in every message profile; the static definition tables below show which segments each profile carries. Field-level conformance is expressed with the HL7 v2 Usage codes defined in Conformance Expectations - DPOW uses **R**, **RE**, and **O**.
+This appendix defines the DPOW message abstract syntax and the HL7 v2 segments used across the DPOW transactions. Not every segment appears in every message profile; the static definition tables below show which segments each profile carries. Field-level conformance is expressed with the HL7 v2 Usage codes defined in Conformance Expectations - DPOW uses **R**, **RE**, **O**, **C**, and **X**.
+
+DPOW usage codes can make a field stricter than in the HL7 standard, but never less strict: a field that HL7 requires stays required, and a field that HL7 defines as conditional is either conditional or required. Fields that are not listed keep their HL7 v2.5.1 usage, including those that HL7 requires (e.g., MSH-7, MSH-10, and MSH-11).
+
+The ORC, OBR, and SPM tables (A.2 to A.4) have one usage column per transaction, because the same field can have a different usage in different transactions. The column heading also names the sending actor. The transactions are Physical Asset Registration [LAB-100], Case Update [LAB-101], Place Work Order [LAB-102], Accept Work Order [LAB-103], and Image Availability Notification [LAB-104]. The cardinality is the range across all transactions; a field with usage R occurs at least once.
 
 ### Message Abstract Syntax
 
@@ -130,7 +134,7 @@ Note 2: SPM-3 carries the parent asset identifier and SPM-2.1 the placer-assigne
 | | --- ORDER end | | | |
 {: .grid}
 
-Note 1: ORC-5 Order Status SHALL be valued `CM`.
+Note 1: ORC-1 Order Control SHALL be valued `SC` and ORC-5 Order Status `CM`.
 
 Note 2: SPM-2.1 carries the placer-assigned identifier and SPM-2.2 the filler-assigned definitive identifier; see A.4.
 
@@ -202,54 +206,79 @@ Profile Option Identifiers identify actor options (Volume 1); they are not messa
 
 ### A.2 ORC Segment
 
-| SEQ | DT | Usage | Card | Element Name | Example |
-|---|---|---|---|---|---|
-| 1 | ID | R | [1..1] | Order Control | NW, SC, XO, CA |
-| 2 | EI | O | [0..1] | Placer Order Number | PL12345 |
-| 3 | EI | O | [0..1] | Filler Order Number | FL098756 |
-| 5 | ID | O | [0..1] | Order Status | IP |
-| 15 | DTM | O | [0..1] | Order Effective Date/Time | 20250526094900 |
-| 25 | CWE | O | [0..1] | Order Status Modifier | PRE_DONE^Pre-analytical Complete^99DPOW |
-| 38 | EI | RE | [0..1] | Filler Order Group Number | S25.0001 |
+| SEQ | DT | Usage [LAB-100] (PAWM) | Usage [LAB-101] (PAWM / DAWM) | Usage [LAB-102] (DAWM) | Usage [LAB-103] (PAWM) | Usage [LAB-104] (IMA) | Card | Element Name | Example |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | ID | R | R | R | R | R | [1..1] | Order Control | NW, SC, XO, CA |
+| 2 | EI | R | R | R | R | R | [1..1] | Placer Order Number | PL12345 |
+| 3 | EI | R | R | R | R | R | [1..1] | Filler Order Number | FL098756 |
+| 5 | ID | O | C | O | R | O | [0..1] | Order Status | IP |
+| 15 | DTM | O | O | O | O | O | [0..1] | Order Effective Date/Time | 20250526094900 |
+| 25 | CWE | O | C | O | O | O | [0..1] | Order Status Modifier | PRE_DONE^Pre-analytical Complete^99DPOW |
+| 38 | EI | R | R | R | R | R | [1..1] | Filler Order Group Number | S25.0001 |
 {: .grid}
 
+**ORC-1** SHALL be valued `NW`, `XO`, or `CA` in [LAB-100]; `NW`, `SC`, or `XO` in [LAB-101]; `NW` in [LAB-102]; and `SC` in [LAB-103] and [LAB-104].
+
+**ORC-2** and **ORC-3** SHALL carry the same values as OBR-2 and OBR-3, respectively:
+
+- In [LAB-100], [LAB-101], and [LAB-104], they carry the order numbers of the order originally placed with the laboratory for the case.
+- In [LAB-102], ORC-2 carries the work order number assigned by the DAWM, and ORC-3 carries the filler order number of the case, as received in [LAB-100]. The PAWM SHALL return the same values in [LAB-103].
+
+**ORC-5** and **ORC-25** are conditional in [LAB-101]. When ORC-1 is `SC`, ORC-5 SHALL be valued and ORC-25 SHALL be valued if the milestone is known. Otherwise neither SHALL be valued.
+
 **ORC-25** carries the case milestone in Case Update [LAB-101], coded with the DPOW Case Status value set. When ORC-25 is valued, ORC-25.3 (Name of Coding System) SHALL be valued, with `99DPOW` for the DPOW codes. See [LAB-101], Table 2:3.LAB-101.4.1.2-1, for the codes and their meanings.
+
+**ORC-38** carries the case accession number. When the message also contains SPM-30, both fields SHALL carry the same value.
 
 > **Pre-adoption note:** ORC-38 (Filler Order Group Number) was introduced in HL7 v2.9. Its use in DPOW (targeting HL7 v2.5.1) is a pre-adoption to carry the case accession number for DPIA alignment; implementations SHALL declare support for this field.
 
 ### A.3 OBR Segment
 
-| SEQ | DT | Usage | Card | Element Name | Example |
-|---|---|---|---|---|---|
-| 2 | EI | O | [0..1] | Placer Order Number | PL12345 |
-| 3 | EI | O | [0..1] | Filler Order Number | FL098756 |
-| 4 | CWE | R | [1..1] | Universal Service Identifier | 687891.024^Digital AP Study^L |
-| 13 | CWE | O | [0..*] | Relevant Clinical Information | - |
-| 25 | ID | O | [0..1] | Result Status | - |
-| 31 | CWE | O | [0..*] | Reason for Study | - |
+| SEQ | DT | Usage [LAB-100] (PAWM) | Usage [LAB-101] (PAWM / DAWM) | Usage [LAB-102] (DAWM) | Usage [LAB-103] (PAWM) | Usage [LAB-104] (IMA) | Card | Element Name | Example |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 | EI | R | R | R | R | R | [1..1] | Placer Order Number | PL12345 |
+| 3 | EI | R | R | R | R | R | [1..1] | Filler Order Number | FL098756 |
+| 4 | CWE | R | R | R | R | R | [1..1] | Universal Service Identifier | BREAST-BX^Breast biopsy examination^L |
+| 13 | CWE | O | O | O | O | O | [0..1] | Relevant Clinical Information | - |
+| 31 | CWE | O | O | O | O | O | [0..*] | Reason for Study | - |
 {: .grid}
+
+**OBR-4** identifies the requested service:
+
+- In [LAB-100] and [LAB-101], it SHALL carry the service originally requested from the laboratory for the case, e.g., the examination of a breast biopsy. The procedure used to collect the specimen, e.g., the biopsy itself, is conveyed in SPM-7.
+- In [LAB-102], it SHALL carry the ordered technique or test, e.g., IHC Ki-67.
+- In [LAB-103], it SHALL carry the same value as in the [LAB-102] work order that it answers.
+- In [LAB-104], it SHALL carry the fixed value `IMAGE_AVAILABILITY^Image Availability^99DPOW`, because the IMA does not receive the original service request. The slide ID and image state convey the content of the notification, so receivers do not need to process OBR-4.
 
 ### A.4 SPM Segment
 
-| SEQ | DT | Usage | Card | Element Name | Example |
-|---|---|---|---|---|---|
-| 2 | EIP | O | [0..1] | Specimen Identifier | S25.0001.A.01.01 |
-| 2.1 | EI | O | [0..1] | Placer Assigned Identifier | (DAWM temp ID for work orders) |
-| 2.2 | EI | O | [0..1] | Filler Assigned Identifier | S25.0001.A.01.01 (PAWM definitive ID) |
-| 3 | EIP | O | [0..*] | Specimen Parent IDs | S25.0001.A.01 |
-| 4 | CWE | R | [1..1] | Specimen Type | TISS^Tissue^HL70487 |
-| 6 | CWE | X | [0..0] | Specimen Additives | Not used; see OBX (A.10) |
-| 7 | CWE | O | [0..1] | Specimen Collection Method | INCBIO^Incisional biopsy^L |
-| 8 | CWE | O | [0..1] | Specimen Source Site | 80248007^Breast structure^SCT |
-| 9 | CWE | O | [0..*] | Specimen Source Site Modifier | 7771000^Left^SCT |
-| 14 | ST | O | [0..*] | Specimen Description | Left breast incisional biopsy |
-| 17 | DTM | O | [0..1] | Specimen Collection Date/Time | 20230822073025 |
-| 18 | DTM | O | [0..1] | Specimen Received Date/Time | 20230822100052 |
-| 20 | ID | O | [0..1] | Specimen Availability | Y (available) / N (de-associated) |
-| 25 | CQ | O | [0..1] | Specimen Current Quantity | 1^number&UCUM |
-| 27 | CWE | O | [0..1] | Container Type | (see SPM-27 value set) |
-| 30 | CX | O | [0..*] | Accession ID | S25.0001 |
+| SEQ | DT | Usage [LAB-100] (PAWM) | Usage [LAB-102] (DAWM) | Usage [LAB-103] (PAWM) | Usage [LAB-104] (IMA) | Card | Element Name | Example |
+|---|---|---|---|---|---|---|---|---|
+| 2 | EIP | R | R | R | R | [1..1] | Specimen Identifier | S25.0001.A.01.01 |
+| 2.1 | EI | R | R | R | R | [1..1] | Placer Assigned Identifier | S25.0001.A.01.01 |
+| 2.2 | EI | O | O | R | O | [0..1] | Filler Assigned Identifier | S25.0001.A.01.02 |
+| 3 | EIP | RE | R | O | O | [0..*] | Specimen Parent IDs | S25.0001.A.01 |
+| 4 | CWE | R | R | R | R | [1..1] | Specimen Type | TISS^Tissue^HL70487 |
+| 6 | CWE | X | X | X | X | [0..0] | Specimen Additives | Not used; see OBX (A.10) |
+| 7 | CWE | O | O | O | O | [0..1] | Specimen Collection Method | INCBIO^Incisional biopsy^L |
+| 8 | CWE | RE | O | O | O | [0..1] | Specimen Source Site | 80248007^Breast structure^SCT |
+| 9 | CWE | RE | O | O | O | [0..*] | Specimen Source Site Modifier | 7771000^Left^SCT |
+| 14 | ST | O | O | O | O | [0..*] | Specimen Description | Left breast incisional biopsy |
+| 17 | DTM | O | O | O | O | [0..1] | Specimen Collection Date/Time | 20230822073025 |
+| 18 | DTM | O | O | O | R | [0..1] | Specimen Received Date/Time | 20230822100052 |
+| 20 | ID | O | O | O | R | [0..1] | Specimen Availability | Y (available) / N (de-associated) |
+| 25 | CQ | O | O | O | O | [0..1] | Specimen Current Quantity | 1^number&UCUM |
+| 27 | CWE | O | O | O | O | [0..1] | Container Type | (see SPM-27 value set) |
+| 30 | CX | R | R | R | R | [1..*] | Accession ID | S25.0001 |
 {: .grid}
+
+> **Pre-adoption note:** SPM-30 (Accession ID) was introduced in HL7 v2.7. Its use in DPOW (targeting HL7 v2.5.1) is a pre-adoption to carry the case accession number, as in DPIA; implementations SHALL declare support for this field.
+
+**SPM-2** carries the asset ID:
+
+- In [LAB-100] and [LAB-104], SPM-2.1 SHALL carry the identifier that the PAWM assigned to the asset.
+- In [LAB-102], SPM-2.1 SHALL carry the temporary identifier that the DAWM assigned to the expected new asset.
+- In [LAB-103], SPM-2.1 SHALL carry the temporary identifier from [LAB-102], and SPM-2.2 the definitive identifier that the PAWM assigned to the new asset. The [LAB-100] registration that follows carries this definitive identifier in SPM-2.1.
 
 **SPM-6** is forbidden and SHALL NOT be used. `OBX-3` / `OBX-5` question-answer (name-value) pairs SHALL be used instead to communicate information about specimen preparation, including fixation, embedding, and staining (see A.10). This is consistent with DPIA (IHE PaLM DPIA Rev 1.5, Appendix A.5).
 
@@ -277,13 +306,15 @@ Profile Option Identifiers identify actor options (Volume 1); they are not messa
 | SEQ | DT | Usage | Card | Element Name | Example |
 |---|---|---|---|---|---|
 | 2 | EI | O | [0..1] | Accession Identifier | S25.0001 |
-| 3 | EI | O | [0..1] | Container Identifier | S25.0001.A |
-| 4 | EI | O | [0..1] | Primary Container Identifier | S25.0001 |
+| 3 | EI | C | [0..1] | Container Identifier | S25.0001.A |
+| 4 | EI | C | [0..1] | Primary Container Identifier | S25.0001 |
 | 7 | DTM | O | [0..1] | Registration Date/Time | 20230822093007 |
 | 8 | CWE | O | [0..1] | Container Status | R^Process Completed^HL70370 |
 | 15 | CWE | O | [0..*] | Location | HISTO-LAB-01^Histology Lab A1^L |
 | 48 | CWE | C | [0..1] | Container Material | WSI |
 {: .grid}
+
+**SAC-3** SHALL be valued if the container has an identifier. **SAC-4** SHALL be valued if the asset was derived from the content of another container whose identifier is known; it is not valued for the container in which the specimen was received.
 
 > **SAC-48 pre-adoption:** SAC-48 (Container Material) is a field introduced in HL7 v2.9.1. Its use in DPOW (targeting HL7 v2.5.1) is a pre-adoption. Implementations SHALL declare support for this field.
 
@@ -331,12 +362,15 @@ Profile Option Identifiers identify actor options (Volume 1); they are not messa
 
 | SEQ | DT | Usage | Card | Element Name | Example |
 |---|---|---|---|---|---|
-| 1 | EI | O | [0..1] | Participation Instance ID | 1151651916348 |
+| 1 | EI | C | [0..1] | Participation Instance ID | 1151651916348 |
 | 2 | ID | R | [1..1] | Action Code | AD |
 | 4 | CWE | R | [1..1] | Participation | PI^Primary Interpreter^HL70443 |
-| 5 | XCN | O | [0..*] | Participation Person | path01^SMITH^JACQUELINE |
-| 9 | PL | O | [0..1] | Participation Organization | HospA |
+| 5 | XCN | C | [0..*] | Participation Person | path01^SMITH^JACQUELINE |
+| 8 | XON | C | [0..1] | Participation Organization | HospA |
+| 9 | PL | C | [0..1] | Participant Location | Laboratory 123^^^HospA |
 {: .grid}
+
+The conditions follow HL7 v2.7: PRT-1 SHALL be valued if the identifier is known, and at least one of the participation person, organization, location, or device fields (PRT-5, PRT-8, PRT-9, or PRT-10) SHALL be valued.
 
 ### A.9 PID Segment (Patient Identification)
 
@@ -371,7 +405,7 @@ These OBX segments replace the former use of SPM-6, which SHALL NOT be used in D
 | 1 | SI | R | [1..1] | Set ID | Sequential, starting at 1 |
 | 2 | ID | R | [1..1] | Value Type | CWE |
 | 3 | CWE | R | [1..1] | Observation Identifier | See Table A.10.1-1 |
-| 4 | varies | O | [0..1] | Observation Sub-ID | Used to group multiple OBX segments for the same preparation step (e.g., H&E components). Common value links segments. |
+| 4 | varies | C | [0..1] | Observation Sub-ID | Required if a stain uses more than one substance. Used to group multiple OBX segments for the same preparation step (e.g., H&E components). Common value links segments. |
 | 5 | CWE | R | [1..1] | Observation Value | SCT code for the specific substance (fixative, medium, or stain); `418731009` (No stain applied) for an unstained slide |
 | 11 | ID | R | [1..1] | Observation Result Status | F |
 {: .grid}
