@@ -5,7 +5,7 @@ All DPOW transactions leverage a constrained profile of HL7 `OML^O21`. The `OML^
 **Key aspects of OML^O21 / ORL^O22:**
 
 - Trigger event: any change to a laboratory order (new order, cancellation, update)
-- Designed for specimen-centric workflows where specimen/container information is embedded within the ORC/OBR segment group
+- Designed for specimen-centric workflows where specimen and container information is embedded within the ORC/OBR segment group
 - Supports complex orders with multiple specimens, containers, and test requests
 - `ORL^O22` is the direct response from the receiver of the `OML^O21` to its sender
 
@@ -278,7 +278,7 @@ Profile Option Identifiers identify actor options (Volume 1); they are not messa
 
 | Value | Display Name | Used for |
 |---|---|---|
-| CONTAINER | Specimen Container | Specimen / container registration |
+| CONTAINER | Specimen Container | Specimen registration |
 | CASSETTE | Block Cassette | Block registration |
 | GLASS | Glass Slide | Slide registration |
 {: .grid}
