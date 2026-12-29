@@ -46,7 +46,7 @@ Every DPOW transaction uses a constrained HL7 v2.5.1 `OML^O21` message; the resp
 | | --- SPECIMEN begin | R | [1..1] | |
 | SPM | Specimen | R | [1..1] | 7 |
 | [{ OBX }] | Observation/Result (fixative / embedding / stain; see A.10.1) | C | [0..*] | 7 |
-| [ SAC ] | Container Information | RE | [0..1] | 13 |
+| [ SAC ] | Container Information (required for slides expected to be scanned; see A.5) | C | [0..1] | 13 |
 | [{ NTE }] | Notes and Comments (container level) | RE | [0..*] | 2 |
 | | --- SPECIMEN end | | | |
 | | --- OBSERVATION_REQUEST end | | | |
@@ -205,16 +205,18 @@ Profile Option Identifiers identify actor options (Volume 1); they are not messa
 
 | SEQ | DT | Usage | Card | Element Name | Example |
 |---|---|---|---|---|---|
-| 1 | ID | R | [1..1] | Order Control | NW, XO, CA |
+| 1 | ID | R | [1..1] | Order Control | NW, SC, XO, CA |
 | 2 | EI | O | [0..1] | Placer Order Number | PL12345 |
 | 3 | EI | O | [0..1] | Filler Order Number | FL098756 |
 | 5 | ID | O | [0..1] | Order Status | IP |
 | 15 | DTM | O | [0..1] | Order Effective Date/Time | 20250526094900 |
-| 25 | CWE | O | [0..1] | Order Status Modifier | Final^Final^99DPOW |
+| 25 | CWE | O | [0..1] | Order Status Modifier | PRE_DONE^Pre-analytical Complete^99DPOW |
 | 34 | CWE | O | [0..*] | Order Workflow Profile | (see value set below) |
 | 35 | ID | O | [0..1] | Action Code | U |
 | 38 | EI | RE | [0..1] | Filler Order Group Number | S25.0001 |
 {: .grid}
+
+**ORC-25** carries the case milestone in Case Update [LAB-101], coded with the DPOW Case Status value set. When ORC-25 is valued, ORC-25.3 (Name of Coding System) SHALL be valued, with `99DPOW` for the DPOW codes. See [LAB-101](LAB-101.html), Table 2:3.LAB-101.4.1.2-1, for the codes and their meanings.
 
 **ORC-34 Order Workflow Profile - Proposed Value Set**
 
@@ -294,16 +296,18 @@ Profile Option Identifiers identify actor options (Volume 1); they are not messa
 | 7 | DTM | O | [0..1] | Registration Date/Time | 20230822093007 |
 | 8 | CWE | O | [0..1] | Container Status | R^Process Completed^HL70370 |
 | 15 | CWE | O | [0..*] | Location | HISTO-LAB-01^Histology Lab A1^L |
-| 48 | CWE | O | [0..1] | Container Material | WSI |
+| 48 | CWE | C | [0..1] | Container Material | WSI |
 {: .grid}
 
 > **SAC-48 pre-adoption:** SAC-48 (Container Material) is a field introduced in HL7 v2.9.1. Its use in DPOW (targeting HL7 v2.5.1) is a pre-adoption. Implementations SHALL declare support for this field.
+
+**SAC-48** SHALL be valued `WSI` in the slide registration [LAB-100] if the slide is expected to be scanned. Receivers use this value to determine which slides are expected to have an image (see [LAB-104](LAB-104.html)).
 
 **SAC-48 Container Material - Value Set**
 
 | Value | Display Name | Comment |
 |---|---|---|
-| WSI | Whole Slide Image | Glass slides eligible for or already scanned |
+| WSI | Whole Slide Image | Glass slides expected to be scanned or already scanned |
 | OTH | Other | Non-scannable or non-eligible specimens |
 {: .grid}
 
