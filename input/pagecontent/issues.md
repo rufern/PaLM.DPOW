@@ -20,7 +20,8 @@ Further changes made while preparing Revision 0.1:
 - **One term for the received material.** "Specimen" is used throughout in place of "specimen/container" and "gross tissue". The ECDP 2026 meeting notes proposed "gross tissue"; "specimen" was preferred because it matches the option name and the MSH-21 value and also covers material other than tissue, such as cytology fluids. Both terms are defined in the glossary.
 - **MSH-21 aligned with DPIA.** MSH-21 carries the transaction number (e.g., `LAB-101^IHE`) instead of a descriptive value (e.g., `DPOW-CASE-UPDATE^IHE`). [LAB-100] additionally carries the asset type. The Profile Option Identifiers are unchanged. The values follow the provisional transaction numbers and will change with them if DCC assigns different ones.
 - **ORC-34 (Order Workflow Profile) and ORC-35 (Action Code) removed.** Neither field exists in HL7 v2.5.1, and no DPOW transaction used them. The workflow variant that ORC-34 described (which system drives the workflow and where the report is written) is agreed at deployment, and MSH-21 already identifies the transaction and asset type.
-- **Usage codes defined per transaction.** The ORC, OBR, and SPM tables in Volume 2 Appendix A have one usage column per transaction, and agree with the transaction pages. No usage code is less strict than in HL7 v2.5.1. The accession number is required in every transaction, because asset identifiers are only unique within a case. The placer and filler order numbers are also required in every transaction. The content of OBR-4 is defined for each transaction; the fixed value used in [LAB-104] is a proposed DPOW code.
+- **Usage codes defined per transaction.** The ORC, OBR, and SPM tables in Volume 2 Appendix A have one usage column per transaction. No usage code is less strict than in HL7 v2.5.1. The accession number is required in every transaction, because asset identifiers are only unique within a case. The placer and filler order numbers are also required in every transaction. The content of OBR-4 is defined for each transaction; the fixed value used in [LAB-104] is a proposed DPOW code.
+- **Segment tables aligned with DPIA.** The segment tables in Volume 2 Appendix A have the columns LEN, TBL#, and ITEM#, and use the HL7 v2.5.1 data types (e.g., `TS` instead of `DTM`). The maximum length of the order numbers (ORC-2, ORC-3, OBR-2, and OBR-3) is extended to 50 characters, following DPIA. SPM-30 occurs exactly once, as in DPIA, because it carries the same accession number as ORC-38. The field mapping tables of the transaction pages no longer repeat usage codes and common fields, which are specified only in Appendix A.
 
 ## Issues
 
@@ -127,7 +128,7 @@ LAB-V is not required as a separate transaction. [LAB-103] (Accept Work Order) c
 
 This profile targets HL7 v2.5.1. Pre-adoptions from later versions used in this profile are:
 
-- `SAC-48` (Container Material, v2.9.1) - pre-adopted to support the `WSI` value.
+- `SAC-48` (Container Material, v2.9) - pre-adopted to support the `WSI` value.
 - `PRT` (Participation, v2.7+) - pre-adopted for pathologist identification; v2.5.1 fallback is `OBR-32` for reading pathologist.
 - `SPM-30` (Accession ID, v2.7) - pre-adopted to carry the case accession number at specimen level, as in DPIA (see Closed Issue 7).
 - `ORC-38` (Filler Order Group Number, v2.9) - pre-adopted to carry the case accession number for alignment with DPIA (see Closed Issue 7).
