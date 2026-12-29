@@ -11,7 +11,7 @@ Because DPOW is an HL7 v2 messaging profile, conformance is validated against th
 
 ### Unit Test Procedure
 
-Unit testing in this context is where a System Under Test (SUT) is tested against a simulator or validator. A simulator is an implementation of an actor designed specifically to exercise its paired actor (for example, a PAWM simulator that emits each [LAB-100] flavour so a DAWM can be tested). A validator checks message conformance against the DPOW segment and message specifications. Message-level validation SHALL confirm `MSH-12 = 2.5.1`, the correct `MSH-21` profile identifier, and the required segments and fields for each transaction.
+Unit testing in this context is where a System Under Test (SUT) is tested against a simulator or validator. A simulator is an implementation of an actor designed specifically to exercise its paired actor (for example, a PAWM simulator that emits each [LAB-100] asset type so a DAWM can be tested). A validator checks message conformance against the DPOW segment and message specifications. Message-level validation SHALL confirm `MSH-12 = 2.5.1`, the correct `MSH-21` values (the transaction number and, for [LAB-100], the asset type), and the required segments and fields for each transaction.
 
 ### Integration Test Procedure
 
