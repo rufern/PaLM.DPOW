@@ -7,7 +7,7 @@ All DPOW transactions leverage a constrained profile of HL7 `OML^O21`. The `OML^
 - Trigger event: any change to a laboratory order (new order, cancellation, update)
 - Designed for specimen-centric workflows where specimen/container information is embedded within the ORC/OBR segment group
 - Supports complex orders with multiple specimens, containers, and test requests
-- `ORL^O22` is the direct response from the filler to the placer
+- `ORL^O22` is the direct response from the receiver of the `OML^O21` to its sender
 
 > **Work Item WI-DPOW-01 - Message Structure Validation.** The DPOW message abstract syntax and segment usage require formal validation against the normative HL7 v2.5.1 `OML^O21` / `ORL^O22` structure by the PaLM TC HL7 working group before Trial Implementation.
 
@@ -45,7 +45,7 @@ Every DPOW transaction uses a constrained HL7 v2.5.1 `OML^O21` message; the resp
 | [{ PRT }] | Participation (pathologist / participants)<sup>1</sup> | RE | [0..*] | 7 |
 | | --- SPECIMEN begin | R | [1..1] | |
 | SPM | Specimen | R | [1..1] | 7 |
-| [{ OBX }] | Observation/Result (fixative / embedding / stain) | RE | [0..*] | 7 |
+| [{ OBX }] | Observation/Result (fixative / embedding / stain; see A.10.1) | C | [0..*] | 7 |
 | [ SAC ] | Container Information | RE | [0..1] | 13 |
 | [{ NTE }] | Notes and Comments (container level) | RE | [0..*] | 2 |
 | | --- SPECIMEN end | | | |
@@ -70,9 +70,12 @@ Note 1: PRT is a pre-adoption from HL7 v2.7
 | | --- OBSERVATION_REQUEST begin | R | [1..1] | |
 | OBR | Observation Request | R | [1..1] | 4 |
 | [{ NTE }] | Notes and Comments (case-level comments) | RE | [0..*] | 2 |
+| [{ PRT }] | Participation (pathologist assignment)<sup>1</sup> | RE | [0..*] | 7 |
 | | --- OBSERVATION_REQUEST end | | | |
 | | --- ORDER end | | | |
 {: .grid}
+
+Note 1: PRT is a pre-adoption from HL7 v2.7
 
 **Place Work Order** - `DPOW-PLACE-WO^IHE` (Place Work Order [LAB-102])
 
@@ -172,7 +175,7 @@ Note 1: The OBX segments following SPM carry the Study and Series Instance UIDs 
 | }] | --- ORDER end | | | |
 {: .grid}
 
-Note 1: For [LAB-102], ORC-1 Order Control conveys the filler response, e.g. `OK` (accepted) or `UA` (cannot fulfil).
+Note 1: For [LAB-102], ORC-1 Order Control conveys the PAWM's response to the work order, e.g. `OK` (accepted) or `UA` (cannot fulfil).
 
 ### A.1 MSH Segment
 
@@ -247,7 +250,7 @@ Profile Option Identifiers identify actor options (Volume 1); they are not messa
 | 2.2 | EI | O | [0..1] | Filler Assigned Identifier | S25.0001.A.01.01 (PAWM definitive ID) |
 | 3 | EIP | O | [0..*] | Specimen Parent IDs | S25.0001.A.01 |
 | 4 | CWE | R | [1..1] | Specimen Type | TISS^Tissue^HL70487 |
-| 6 | CWE | O | [0..*] | Specimen Additives | (see OBX-5) |
+| 6 | CWE | X | [0..0] | Specimen Additives | Not used; see OBX (A.10) |
 | 7 | CWE | O | [0..1] | Specimen Collection Method | INCBIO^Incisional biopsy^L |
 | 8 | CWE | O | [0..1] | Specimen Source Site | 80248007^Breast structure^SCT |
 | 9 | CWE | O | [0..*] | Specimen Source Site Modifier | 7771000^Left^SCT |
@@ -260,7 +263,7 @@ Profile Option Identifiers identify actor options (Volume 1); they are not messa
 | 30 | CX | O | [0..*] | Accession ID | S25.0001 |
 {: .grid}
 
-**SPM-6 SHALL NOT be used.** Fixative, embedding medium, and staining information SHALL be conveyed in `OBX-5 (CWE)` segments (see A.10).
+**SPM-6** is forbidden and SHALL NOT be used. `OBX-3` / `OBX-5` question-answer (name-value) pairs SHALL be used instead to communicate information about specimen preparation, including fixation, embedding, and staining (see A.10). This is consistent with DPIA (IHE PaLM DPIA Rev 1.5, Appendix A.5).
 
 **SPM-4** SHALL use `TISS` or an appropriate SCT code. SPM-5 SHOULD NOT be used.
 
@@ -268,7 +271,7 @@ Profile Option Identifiers identify actor options (Volume 1); they are not messa
 
 **SPM-9** SHOULD use SNOMED CT codes for laterality (e.g., `7771000^Left^SCT`).
 
-**SPM-18** carries the **scan date/time** exclusively in [LAB-104] (Image Availability Notification). In all other DPOW transactions it retains its standard HL7 meaning of Specimen Received Date/Time.
+**SPM-18** carries the **scan date/time** exclusively in [LAB-104] (Image Availability Notification), and is set to NULL (`""`) there when the slide is de-associated (`SPM-20 = N`). In all other DPOW transactions it retains its standard HL7 meaning of Specimen Received Date/Time.
 
 **SPM-20** is used in [LAB-104] to indicate image availability (`Y`) or de-association (`N`).
 
@@ -363,9 +366,15 @@ OBX is used in two distinct contexts in DPOW.
 
 #### A.10.1 OBX for Specimen Preparation Metadata ([LAB-100])
 
-One or more OBX segments SHALL follow the SPM segment in [LAB-100] to convey fixative (specimen level), embedding medium (block level), and staining (slide level) information. This replaces the former use of SPM-6 and aligns with DPIA (IHE PaLM DPIA Rev 1.5, Section 3 and Appendix A.2).
+OBX segments following the SPM segment in [LAB-100] convey specimen preparation metadata. All of them are conditional on the preparation stage that the registered asset has reached:
 
-SPM-6 SHALL NOT be used for this purpose in DPOW (consistent with DPIA).
+- **Fixative** (specimen level) SHALL be sent once the tissue has been fixed, if the fixative is known.
+- **Embedding medium** (block level) SHALL be sent once the tissue has been embedded, if the medium is known. It SHALL NOT be sent in a specimen registration.
+- **Stain** (slide level) SHALL be sent in every slide registration. Staining is the last preparation stage, so it SHALL NOT be sent in a specimen or block registration.
+
+A specimen that is registered before any processing, e.g., on receipt in its container, therefore carries no preparation OBX segments.
+
+These OBX segments replace the former use of SPM-6, which SHALL NOT be used in DPOW (see A.4). This aligns with DPIA (IHE PaLM DPIA Rev 1.5, Section 3 and Appendix A.2).
 
 | SEQ | DT | Usage | Card | Element Name | Notes |
 |---|---|---|---|---|---|
@@ -373,7 +382,7 @@ SPM-6 SHALL NOT be used for this purpose in DPOW (consistent with DPIA).
 | 2 | ID | R | [1..1] | Value Type | CWE |
 | 3 | CWE | R | [1..1] | Observation Identifier | See Table A.10.1-1 |
 | 4 | varies | O | [0..1] | Observation Sub-ID | Used to group multiple OBX segments for the same preparation step (e.g., H&E components). Common value links segments. |
-| 5 | CWE | R | [1..1] | Observation Value | SCT code for the specific substance (fixative, medium, or stain) |
+| 5 | CWE | R | [1..1] | Observation Value | SCT code for the specific substance (fixative, medium, or stain); `418731009` (No stain applied) for an unstained slide |
 | 11 | ID | R | [1..1] | Observation Result Status | F |
 {: .grid}
 
@@ -383,7 +392,7 @@ SPM-6 SHALL NOT be used for this purpose in DPOW (consistent with DPIA).
 |---|---|---|---|---|
 | Fixative | `430864009` | Tissue fixative | SCT | Specimen |
 | Embedding medium | `430863003` | Embedding medium | SCT | Block |
-| Stain | `397165007` | Stain | SCT | Slide |
+| Stain | `8026-7` | Stain method | LN | Slide |
 {: .grid}
 
 When a stain uses more than one substance (e.g., H&E), one OBX segment SHALL be sent per substance, and all segments for that stain SHALL share a common value in OBX-4 to group them.
@@ -393,9 +402,25 @@ OBX-3 (Observation Identifier) declares which preparation attribute the segment 
 ```
 OBX|1|CWE|430864009^Tissue fixative^SCT||431510009^Formalin^SCT||||||F
 OBX|2|CWE|430863003^Embedding medium^SCT||311731000^Paraffin wax^SCT||||||F
-OBX|3|CWE|397165007^Stain^SCT|1|12710003^Hematoxylin stain^SCT||||||F
-OBX|4|CWE|397165007^Stain^SCT|1|36879007^Water soluble eosin stain^SCT||||||F
+OBX|3|CWE|8026-7^Stain method^LN|1|12710003^Hematoxylin stain^SCT||||||F
+OBX|4|CWE|8026-7^Stain method^LN|1|36879007^Water soluble eosin stain^SCT||||||F
 ```
+
+**Unstained slides.** Every slide registration SHALL carry at least one stain OBX, so that the staining state is always stated and never inferred from a missing segment. For an unstained slide, exactly one stain OBX SHALL be sent, with OBX-5 set to `418731009^No stain applied^SCT`:
+
+```
+OBX|3|CWE|8026-7^Stain method^LN||418731009^No stain applied^SCT||||||F
+```
+
+Once the slide is stained, the [LAB-100] update SHALL carry the actual stain(s) in place of this value. `418731009` is a SNOMED CT situation concept rather than a substance; it is a DPOW-specific exception to the substance codes otherwise used in OBX-5, because DPIA defines no code for an unstained slide (see [Open Issue 11](issues.html)).
+
+**Method-based stain coding (under discussion).** The same OBX-3 could also carry the staining method as a single code instead of one segment per substance, which would code stained and unstained slides in the same way. An H&E-stained slide would then be conveyed as:
+
+```
+OBX|3|CWE|8026-7^Stain method^LN||104210008^Hematoxylin and eosin stain method^SCT||||||F
+```
+
+This example is informative. Until [Open Issue 11](issues.html) is resolved, stains SHALL be coded by substance as described above.
 
 #### A.10.2 OBX for Image Availability ([LAB-104])
 

@@ -100,7 +100,7 @@ bundler`.
 - Export the inline Mermaid diagrams to SVG/PlantUML under `input/images-source/`
   (see that folder's README).
 - Resolve the open issues in `issues.md` (notably Issue 6 transaction-number
-  registration, Issue 11 ORC-25 value set) and Work Items
+  registration, Issue 10 ORC-25 value set) and Work Items
   WI-DPOW-01 / WI-DPOW-02.
 - Confirm the final IHE repository path (`IHE/PaLM.DPOW`) referenced in
   `issues.md`, `download.md`, and `publication-request.json`.
