@@ -278,7 +278,7 @@ Glass slides are created from blocks. Each slide (stained or unstained) is regis
 - Parent block ID
 - Stain information, e.g., haematoxylin and eosin (H&E)
 - Container type (glass slide)
-- Whether the slide is eligible for whole slide scanning
+- Whether the slide is expected to be scanned
 
 ##### Process Flow
 
@@ -301,15 +301,16 @@ sequenceDiagram
 
 ##### Use Case Description
 
-At key points in the case lifecycle, either the PAWM or DAWM sends a case-level update to the other actor to keep the case synchronised. An update may carry any case-level data; workflow-status milestones are the most common example. Physical workflow milestones (e.g., grossing complete, pre-analytical complete) are sent by the PAWM. Digital workflow events (e.g., pathologist assigned, reading in progress, case verified) are sent by the DAWM.
+At key points in the case lifecycle, either the PAWM or DAWM sends a case-level update to the other actor to keep the case synchronised. An update may carry any case-level data; workflow milestones are the most common example. Laboratory milestones (grossing complete, pre-analytical complete) are sent by the PAWM. Diagnostic milestones (pathologist assigned, reading in progress, case verified) are sent by the DAWM.
 
 - **Actors:** PAWM or DAWM (source), the other actor (destination)
 - **Transaction:** Case Update [LAB-101]
 
 **Key parameters:**
 
-- Case status: high-level case state (e.g., in progress, completed)
-- Case sub-status: finer-grained case state (draft, preliminary, for transcription, final, ended); see the value set in [3.LAB-101](LAB-101.html)
+- Case status: high-level case state (in progress until the case is verified, then completed)
+- Case milestone: the workflow step the case has reached (grossing complete, pre-analytical complete, pathologist assigned, reading in progress, case verified); see the codes and their meanings in [3.LAB-101](LAB-101.html)
+- Assigned pathologist and comments, where relevant
 
 ##### Process Flow
 
@@ -321,17 +322,23 @@ sequenceDiagram
 
   PAWM->>DAWM: [LAB-101] Case registered
 
-  Note over PAWM: Examination in progress
+  PAWM->>DAWM: [LAB-101] Examination started
 
-  PAWM->>DAWM: [LAB-101] Examination started (in progress)
+  Note over PAWM: All blocks created
 
-  Note over PAWM: Examination completed, awaiting reading
+  PAWM->>DAWM: [LAB-101] Grossing complete
 
-  PAWM->>DAWM: [LAB-101] Examination completed
+  Note over PAWM: All slides ready for scanning
 
-  Note over DAWM: Report signed as final
+  PAWM->>DAWM: [LAB-101] Pre-analytical complete
 
-  DAWM->>PAWM: [LAB-101] Report final
+  DAWM->>PAWM: [LAB-101] Pathologist assigned
+
+  DAWM->>PAWM: [LAB-101] Reading in progress
+
+  Note over DAWM: Case signed out by pathologist
+
+  DAWM->>PAWM: [LAB-101] Case verified
 ```
 
 #### 1:XX.4.2.5 Use Case #5: Work Order (e.g., IHC, FISH, Recut)
@@ -376,7 +383,7 @@ sequenceDiagram
 
 ##### Use Case Description
 
-When a whole slide image becomes available in the IMA, after it has been stored with Slide Images Stored [LAB-83] as defined in DPIA, the IMA notifies the PAWM and DAWM. This enables the DAWM to update the case view and trigger further workflow steps. A subsequent Case Update [LAB-101] from the PAWM may follow (e.g., signalling that all expected images for the case have been imported).
+When a whole slide image becomes available in the IMA, after it has been stored with Slide Images Stored [LAB-83] as defined in DPIA, the IMA notifies the PAWM and DAWM. This enables the DAWM to update the case view and trigger further workflow steps. Once the PAWM has reported that the pre-analytical phase is complete [LAB-101], so that no further slides are expected, the DAWM can use these notifications to determine when all expected images of the case are available.
 When the DPIA Acquisition Complete Option is used, the IMA also receives a Completion Document Stored [LAB-85] message that lists the complete set of images for one scan of a slide. The IMA can use this list to check that all images have been stored before it sends [LAB-104]. Receipt of [LAB-85] alone does not mean that the images are available.
 
 - **Actors:** IMA (source), PAWM and DAWM (destinations)

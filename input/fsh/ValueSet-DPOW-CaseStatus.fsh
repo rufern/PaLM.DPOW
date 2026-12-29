@@ -4,6 +4,6 @@
 ValueSet: DPOWCaseStatusVS
 Id: dpow-case-status
 Title: "DPOW Case Status"
-Description: "The set of DPOW case sub-statuses carried in ORC-25 of the Case Update transaction [LAB-101]."
+Description: "The set of DPOW case workflow milestones carried in ORC-25 of the Case Update transaction [LAB-101]. The set is extensible: implementations may use additional codes from another coding system, identified in ORC-25.3."
 * ^experimental = true
 * include codes from system DPOWCaseStatus

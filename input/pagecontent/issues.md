@@ -15,6 +15,7 @@ Revision 0.1 (Draft for Public Comment) incorporates the outcomes of the ECDP 20
 Further changes made while preparing Revision 0.1:
 
 - **Volume 1 made technology-neutral.** HL7 v2 message, segment, and field detail is specified only in Volume 2. Each actor option carries a Profile Option Identifier (`DPOW-SPECIMEN`, `DPOW-BLOCK`, `DPOW-WORDER`), which Volume 2 maps to the MSH-21 message profile values (Volume 2 Appendix A.1).
+- **Case status codes revised.** The ORC-25 codes describe case workflow milestones (`GROSS_DONE`, `PRE_DONE`, `ASSIGNED`, `READING`, `VERIFIED`), as discussed at ECDP 2026, instead of report statuses, and are sent with their coding system in ORC-25.3. The availability of all expected images is derived from [LAB-104] instead of being reported in [LAB-101] (Issue 10).
 
 ## Issues
 
@@ -61,7 +62,11 @@ Two related image-lifecycle capabilities are deferred to a future DPOW revision:
 
 **Issue 10 - ORC-25 Case Status Value Set**
 
-The ORC-25 case status value set defined in the Case Update [LAB-101] transaction is a working draft produced at ECDP 2026 (16/06/2026) and requires broader community consensus before adoption. It is published as the DPOW Case Status FHIR CodeSystem and ValueSet (`dpow-case-status`), but still requires review and formal adoption by the PaLM TC, and registration of an OID for the code system, before Trial Implementation.
+The ORC-25 case status value set defined in the Case Update [LAB-101] transaction is a working draft based on the workflow milestones discussed at ECDP 2026 (16/06/2026) and requires broader community consensus before adoption. It replaces an earlier draft that listed report statuses (draft, preliminary, for transcription, final, ended). It is published as the DPOW Case Status FHIR CodeSystem and ValueSet (`dpow-case-status`), but still requires review and formal adoption by the PaLM TC, and registration of an OID for the code system, before Trial Implementation. The points to settle are:
+
+- **Coding system** - which identifier ORC-25.3 carries once the code system is registered; `99DPOW` is a provisional local value.
+- **Report status** - whether DPOW needs to convey the status of the report (e.g., preliminary or final) and, if so, whether OBR-25 (Result Status, HL7 Table 0123) is suitable.
+- **Reopened cases** - how a case that is reopened or amended after verification is represented.
 
 > **Action Point:** Present the DPOW Case Status value set at the next PaLM TC meeting for review and formal adoption, and register an OID for the DPOW Case Status code system (replacing the informal `99DPOW` local code system).
 
@@ -96,6 +101,12 @@ This needs further discussion and is likely to be aligned with CP 2082. Until it
 - **Existing practice** - how LIS products represent unstained slides today, e.g., as a "no stain" entry in the list of stains.
 
 > **Action Point:** Discuss method-based stain coding with the DPIA authors and DICOM, follow the progress of CP 2082, and update Volume 2 Appendix A.10.1 together with DPIA once the approach is agreed.
+
+**Issue 12 - Order Control Code for Updates (XO)**
+
+DPOW uses ORC-1 = `XO` (Change order/service request, HL7 Table 0119) for updates that do not change a status: changes to a registered physical asset in [LAB-100], and changes to other case-level data, e.g., comments, in [LAB-101]. In HL7, `XO` is intended to be sent by the placer of an order, and `XX` (Order/service changed, unsolicited) by its filler. DPOW does not assign these roles to its actors, and [LAB-101] can be sent by either the PAWM or the DAWM, so `XO` is currently used in both directions.
+
+> **Action Point:** Confirm with the PaLM TC and the HL7 Order Management WG whether `XO` can be used regardless of the sender, or whether `XX` is needed for some updates.
 
 ### Closed Issues
 
