@@ -7,7 +7,7 @@ This Test Plan page is a prototype. We expect the maturity of the content will i
 
 The goal of DPOW testing is to demonstrate that conforming implementations of the PAWM, DAWM, and IMA actors can exchange the HL7 v2.5.1 messages defined in Volume 2 and take the Expected Actions, both against test tools (unit testing) and against each other (integration testing at Connectathon).
 
-Because DPOW is an HL7 v2 messaging profile, conformance is validated against the message abstract syntax and segment specifications in the [Volume 2 Appendices](volume-2-appendix.html), rather than against FHIR StructureDefinition profiles. This section will be filled in as the IHE Connectathon need drives the creation of detailed test procedures, test tools, and reporting.
+Because DPOW is an HL7 v2 messaging profile, conformance is validated against the message abstract syntax and segment specifications in the Volume 2 Appendices, rather than against FHIR StructureDefinition profiles. This section will be filled in as the IHE Connectathon need drives the creation of detailed test procedures, test tools, and reporting.
 
 ### Unit Test Procedure
 

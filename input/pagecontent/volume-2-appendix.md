@@ -15,7 +15,7 @@ All DPOW transactions leverage a constrained profile of HL7 `OML^O21`. The `OML^
 
 ## Appendix A - Common HL7 Message Segments for DPOW Transactions
 
-This appendix defines the DPOW message abstract syntax and the HL7 v2 segments used across the DPOW transactions. Not every segment appears in every message profile; the static definition tables below show which segments each profile carries. Field-level conformance is expressed with the HL7 v2 Usage codes defined in [Conformance Expectations](index.html#conformance-expectations) - DPOW uses **R**, **RE**, and **O**.
+This appendix defines the DPOW message abstract syntax and the HL7 v2 segments used across the DPOW transactions. Not every segment appears in every message profile; the static definition tables below show which segments each profile carries. Field-level conformance is expressed with the HL7 v2 Usage codes defined in Conformance Expectations - DPOW uses **R**, **RE**, and **O**.
 
 ### Message Abstract Syntax
 
@@ -150,13 +150,10 @@ Note 2: SPM-2.1 carries the placer-assigned identifier and SPM-2.2 the filler-as
 | OBR | Observation Request | R | [1..1] | 4 |
 | | --- SPECIMEN begin | R | [1..1] | |
 | SPM | Specimen | R | [1..1] | 7 |
-| [{ OBX }] | Observation/Result (Study / Series Instance UID)<sup>1</sup> | RE | [0..*] | 7 |
 | | --- SPECIMEN end | | | |
 | | --- OBSERVATION_REQUEST end | | | |
 | | --- ORDER end | | | |
 {: .grid}
-
-Note 1: The OBX segments following SPM carry the Study and Series Instance UIDs with Value Type (OBX-2) `RP`; see A.10.2.
 
 **Acknowledgement** - `ORL^O22` (response to all DPOW transactions)
 
@@ -186,7 +183,7 @@ Note 1: For [LAB-102], ORC-1 Order Control conveys the PAWM's response to the wo
 | 21 | EI | R | [1..1] | Message Profile Identifier |
 {: .grid}
 
-MSH-21 SHALL reference the applicable DPOW transaction. The last column links each message profile to the actor option, defined in [Volume 1, Section 1:XX.2](volume-1.html#actor-options), that governs its support; "-" means that support does not depend on an option.
+MSH-21 SHALL reference the applicable DPOW transaction. The last column links each message profile to the actor option, defined in Volume 1, Section 1:XX.2, that governs its support; "-" means that support does not depend on an option.
 
 | IHE DPOW Transaction | Transaction Name | MSH-21 Value | Volume 1 Option (Profile Option Identifier) |
 |---|---|---|---|
@@ -216,7 +213,7 @@ Profile Option Identifiers identify actor options (Volume 1); they are not messa
 | 38 | EI | RE | [0..1] | Filler Order Group Number | S25.0001 |
 {: .grid}
 
-**ORC-25** carries the case milestone in Case Update [LAB-101], coded with the DPOW Case Status value set. When ORC-25 is valued, ORC-25.3 (Name of Coding System) SHALL be valued, with `99DPOW` for the DPOW codes. See [LAB-101](LAB-101.html), Table 2:3.LAB-101.4.1.2-1, for the codes and their meanings.
+**ORC-25** carries the case milestone in Case Update [LAB-101], coded with the DPOW Case Status value set. When ORC-25 is valued, ORC-25.3 (Name of Coding System) SHALL be valued, with `99DPOW` for the DPOW codes. See [LAB-101], Table 2:3.LAB-101.4.1.2-1, for the codes and their meanings.
 
 **ORC-34 Order Workflow Profile - Proposed Value Set**
 
@@ -301,7 +298,7 @@ Profile Option Identifiers identify actor options (Volume 1); they are not messa
 
 > **SAC-48 pre-adoption:** SAC-48 (Container Material) is a field introduced in HL7 v2.9.1. Its use in DPOW (targeting HL7 v2.5.1) is a pre-adoption. Implementations SHALL declare support for this field.
 
-**SAC-48** SHALL be valued `WSI` in the slide registration [LAB-100] if the slide is expected to be scanned. Receivers use this value to determine which slides are expected to have an image (see [LAB-104](LAB-104.html)).
+**SAC-48** SHALL be valued `WSI` in the slide registration [LAB-100] if the slide is expected to be scanned. Receivers use this value to determine which slides are expected to have an image (see [LAB-104]).
 
 **SAC-48 Container Material - Value Set**
 
@@ -366,7 +363,7 @@ Profile Option Identifiers identify actor options (Volume 1); they are not messa
 
 ### A.10 OBX Segment
 
-OBX is used in two distinct contexts in DPOW.
+In DPOW, OBX is used only in [LAB-100], to convey specimen preparation metadata.
 
 #### A.10.1 OBX for Specimen Preparation Metadata ([LAB-100])
 
@@ -416,7 +413,7 @@ OBX|4|CWE|8026-7^Stain method^LN|1|36879007^Water soluble eosin stain^SCT||||||F
 OBX|3|CWE|8026-7^Stain method^LN||418731009^No stain applied^SCT||||||F
 ```
 
-Once the slide is stained, the [LAB-100] update SHALL carry the actual stain(s) in place of this value. `418731009` is a SNOMED CT situation concept rather than a substance; it is a DPOW-specific exception to the substance codes otherwise used in OBX-5, because DPIA defines no code for an unstained slide (see [Open Issue 11](issues.html)).
+Once the slide is stained, the [LAB-100] update SHALL carry the actual stain(s) in place of this value. `418731009` is a SNOMED CT situation concept rather than a substance; it is a DPOW-specific exception to the substance codes otherwise used in OBX-5, because DPIA defines no code for an unstained slide (see Open Issue 11).
 
 **Method-based stain coding (under discussion).** The same OBX-3 could also carry the staining method as a single code instead of one segment per substance, which would code stained and unstained slides in the same way. An H&E-stained slide would then be conveyed as:
 
@@ -424,20 +421,7 @@ Once the slide is stained, the [LAB-100] update SHALL carry the actual stain(s) 
 OBX|3|CWE|8026-7^Stain method^LN||104210008^Hematoxylin and eosin stain method^SCT||||||F
 ```
 
-This example is informative. Until [Open Issue 11](issues.html) is resolved, stains SHALL be coded by substance as described above.
-
-#### A.10.2 OBX for Image Availability ([LAB-104])
-
-OBX segments following the SPM in [LAB-104] convey Study and Series Instance UIDs linking the notification to the DICOM study. Because each value is a DICOM UID reference rather than free text, the Value Type (OBX-2) is `RP` (Reference Pointer) and OBX-5 carries the UID as the reference pointer.
-
-| SEQ | DT | Usage | Card | Element Name | Example |
-|---|---|---|---|---|---|
-| 1 | SI | R | [1..1] | Set ID | 1 |
-| 2 | ID | R | [1..1] | Value Type | RP |
-| 3 | CWE | R | [1..1] | Observation Identifier | StudyInstanceUID^^DCM |
-| 5 | RP | O | [0..1] | Observation Value | 1.2.3.4.5.1234567890 |
-| 11 | ID | R | [1..1] | Observation Result Status | F |
-{: .grid}
+This example is informative. Until Open Issue 11 is resolved, stains SHALL be coded by substance as described above.
 
 ---
 

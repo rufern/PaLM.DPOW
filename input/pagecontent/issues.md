@@ -16,6 +16,7 @@ Further changes made while preparing Revision 0.1:
 
 - **Volume 1 made technology-neutral.** HL7 v2 message, segment, and field detail is specified only in Volume 2. Each actor option carries a Profile Option Identifier (`DPOW-SPECIMEN`, `DPOW-BLOCK`, `DPOW-WORDER`), which Volume 2 maps to the MSH-21 message profile values (Volume 2 Appendix A.1).
 - **Case status codes revised.** The ORC-25 codes describe case workflow milestones (`GROSS_DONE`, `PRE_DONE`, `ASSIGNED`, `READING`, `VERIFIED`), as discussed at ECDP 2026, instead of report statuses, and are sent with their coding system in ORC-25.3. The availability of all expected images is derived from [LAB-104] instead of being reported in [LAB-101] (Issue 10).
+- **DICOM UIDs removed from Image Availability Notification [LAB-104].** The OBX segments carrying the Study and Series Instance UIDs are removed, as discussed at ECDP 2026, so that receivers do not store references that can become outdated. The message identifies the images by slide ID and accession number, and receivers look them up in the IMA.
 
 ## Issues
 
