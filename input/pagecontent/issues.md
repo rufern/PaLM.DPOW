@@ -10,7 +10,7 @@ Revision 0.1 (Draft for Public Comment) incorporates the outcomes of the ECDP 20
 - **New bidirectional Case Update [LAB-101]** transaction for case-level synchronisation (case status and other case-level data) between PAWM and DAWM.
 - **Digital slide management / archival** (a DAWM-initiated request to the IMA) was considered but deferred; its conveyance is unsettled. See Issue 8.
 - **HL7 version fixed to v2.5.1** with named pre-adoptions (PRT, ORC-34, SAC-48, ORC-38), replacing the earlier v2.5.1-vs-v2.9.1 ambiguity (Issue 3).
-- **Preparation metadata moved to OBX-5** (fixative, embedding medium, stain), aligning with DPIA and deprecating SPM-6.
+- **Preparation metadata moved to OBX-5** (fixative, embedding medium, stain), aligning with DPIA; SPM-6 is forbidden, as in DPIA. Unstained slides are stated explicitly with the SNOMED CT code `418731009` (No stain applied).
 
 Further changes made while preparing Revision 0.1:
 
@@ -28,9 +28,9 @@ As issues are submitted they are managed on [GitHub Issues](https://github.com/I
 
 **Issue 4 - Unstained Slide Handling**
 
-Working with pre-existing or newly created unstained slides raises two related questions. First, within DPOW, it is unclear whether [LAB-100] (with `DPOW-SLIDE^IHE`) covers both ordering a new slide and registering an unstained slide, and how the slide identifier lifecycle is managed across the staining process - specifically whether a (re)stained slide retains its SPM-2 identifier or receives a new one, and how lineage (SPM-3) is maintained. Second, across profiles, it is unclear how unstained slides are modelled in DPIA and whether DPOW's handling (registration via [LAB-100] with `DPOW-SLIDE^IHE`, SPM-6 absent) aligns with DPIA expectations.
+Working with pre-existing or newly created unstained slides raises an open question. It is unclear whether [LAB-100] (with `DPOW-SLIDE^IHE`) covers both ordering a new slide and registering an unstained slide, and how the slide identifier lifecycle is managed across the staining process - specifically whether a (re)stained slide retains its SPM-2 identifier or receives a new one, and how lineage (SPM-3) is maintained. How the unstained state itself is coded is covered by Open Issue 11.
 
-> **Action Point:** Define the SPM-2 identifier lifecycle across the unstained-to-stained transition and how SPM-3 lineage is maintained, and align DPOW's treatment of unstained slides with DPIA.
+> **Action Point:** Define the SPM-2 identifier lifecycle across the unstained-to-stained transition and how SPM-3 lineage is maintained, and align it with DPIA.
 
 **Issue 5 - AI-Generated Derived Images**
 
@@ -55,7 +55,7 @@ Two related image-lifecycle capabilities are deferred to a future DPOW revision:
 
 **Issue 9 - OUL^R22 for Result-Carrying Image Notifications**
 
-`OML^O21` is mandated for [LAB-104] in the Public Comment release because LIS providers prefer it, for consistency with the other DPOW transactions. From a standards standpoint, however, `OUL^R22` may make more sense when additional result content needs to be conveyed alongside the image availability notification (e.g., slide image thumbnail, QC status, AI analysis result), as it is the natural fit for unsolicited observations. Whether `OUL^R22` should be permitted as an alternative message type in [LAB-104] will be reviewed at Trial Implementation based on Connectathon experience.
+`OML^O21` is mandated for [LAB-104] in the Public Comment release because LIS providers prefer it, for consistency with the other DPOW transactions. From a standards standpoint, however, `OUL^R22` may make more sense when additional result content needs to be conveyed alongside the image availability notification [LAB-104] (e.g., slide image thumbnail, QC status, AI analysis result), as it is the natural fit for unsolicited observations. Whether `OUL^R22` should be permitted as an alternative message type in [LAB-104] will be reviewed at Trial Implementation based on Connectathon experience.
 
 > **Action Point:** Evaluate `OUL^R22` as an optional message type in [LAB-104] at Trial Implementation. Define which result types (thumbnail, QC, AI result) would require it.
 
@@ -64,6 +64,38 @@ Two related image-lifecycle capabilities are deferred to a future DPOW revision:
 The ORC-25 case status value set defined in the Case Update [LAB-101] transaction is a working draft produced at ECDP 2026 (16/06/2026) and requires broader community consensus before adoption. It is published as the DPOW Case Status FHIR CodeSystem and ValueSet (`dpow-case-status`), but still requires review and formal adoption by the PaLM TC, and registration of an OID for the code system, before Trial Implementation.
 
 > **Action Point:** Present the DPOW Case Status value set at the next PaLM TC meeting for review and formal adoption, and register an OID for the DPOW Case Status code system (replacing the informal `99DPOW` local code system).
+
+**Issue 11 - Coding of Staining and Unstained Slides (alignment with DPIA and DICOM CP 2082)**
+
+DPOW states explicitly that a slide is unstained by sending the stain OBX with `418731009` (No stain applied) in OBX-5 (Volume 2 Appendix A.10.1). This code is a SNOMED CT situation concept that refers to the staining method, whereas DPOW and DPIA Rev 1.5 otherwise code stains by substance, and DPIA maps OBX-5 to the DICOM content item "Using substance". DPIA defines no code for an unstained slide.
+
+DICOM CP 2082 (draft, not yet part of the DICOM Standard) proposes a "Staining" content item that describes a stain by its method or technique instead of its substances. The candidate direction is to use the same method-based code in HL7 and DICOM for every slide:
+
+H&E slide:
+
+```
+HL7:   OBX|3|CWE|8026-7^Stain method^LN||104210008^Hematoxylin and eosin stain method^SCT||||||F
+DICOM: Processing type (111701, DCM) = (703857004, SCT, "Staining")
+       Staining (703857004, SCT) = (104210008, SCT, "Hematoxylin and eosin stain method")
+```
+
+Unstained slide:
+
+```
+HL7:   OBX|3|CWE|8026-7^Stain method^LN||418731009^No stain applied^SCT||||||F
+DICOM: Processing type (111701, DCM) = (703857004, SCT, "Staining")
+       Staining (703857004, SCT) = (418731009, SCT, "No stain applied")
+```
+
+This needs further discussion and is likely to be aligned with CP 2082. Until it is resolved, the rules in Volume 2 Appendix A.10.1 apply: stains are coded by substance, and unstained slides by `418731009`. The points to settle are:
+
+- **DICOM** - whether and when CP 2082 is adopted, its final codes, and whether `418731009` is added to the staining protocol context group (CID 8130).
+- **DPIA** - whether stain values change from substances to methods, and OBX-5 is mapped to "Staining" instead of "Using substance".
+- **Code choice** - whether `418731009` is preferred over the more general `262001002` (None used).
+- **Ordering** - which code a work order [LAB-102] uses to request an unstained slide, since "No stain applied" describes a slide rather than a requested service.
+- **Existing practice** - how LIS products represent unstained slides today, e.g., as a "no stain" entry in the list of stains.
+
+> **Action Point:** Discuss method-based stain coding with the DPIA authors and DICOM, follow the progress of CP 2082, and update Volume 2 Appendix A.10.1 together with DPIA once the approach is agreed.
 
 ### Closed Issues
 

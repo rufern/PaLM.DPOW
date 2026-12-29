@@ -60,7 +60,7 @@ Table 1:XX.1-1 lists the transactions for each actor directly involved in the DP
 
 Note 1: *Place Work Order [LAB-102] and Accept Work Order [LAB-103] are optional as a group (the Additional Work Order Option). If an actor implements either transaction, it SHALL implement both. See Section 1:XX.2.*
 
-Note 2: *For [LAB-100], slide registration (`DPOW-SLIDE`) is the minimum required. Specimen registration and block registration are optional and governed by the Specimen Registration Option and the Block Registration Option respectively. See Section 1:XX.2.*
+Note 2: *For [LAB-100], slide registration is the minimum required. Specimen registration and block registration are optional and governed by the Specimen Registration Option and the Block Registration Option respectively. See Section 1:XX.2.*
 
 ### 1:XX.1.1 Actors
 
@@ -75,8 +75,7 @@ The PAWM assumes the following interoperability responsibilities in the context 
 - Identifies and registers physical assets (specimens, blocks, slides) and broadcasts their availability to the DAWM via [LAB-100].
 - Sends and receives case-level updates via [LAB-101].
 - Receives and fulfils work orders (e.g., recuts, IHC, panels) placed by the DAWM via [LAB-102] / [LAB-103].
-- Receives digital image availability notifications from the IMA via [LAB-104].
-- Acts as the order filler for [LAB-102] (receiving work orders from the DAWM, which acts as order placer) and [LAB-103] (reporting their fulfilment).
+- Receives Image Availability Notification [LAB-104] from the IMA.
 
 This actor is frequently associated to a Laboratory Information System (LIS).
 
@@ -89,7 +88,7 @@ The DAWM assumes the following interoperability responsibilities:
 - Receives specimen, block, and slide registration messages from the PAWM via [LAB-100] and uses this information to maintain a current view of the physical pathology workflow.
 - Sends and receives case-level updates via [LAB-101].
 - Places work orders to the PAWM for work on physical assets via [LAB-102] (e.g., ordering recuts, additional stains, or new blocks).
-- Receives digital image availability notifications from the IMA via [LAB-104].
+- Receives Image Availability Notification [LAB-104] from the IMA.
 - Coordinates the digital pathology workflow, enabling pathologist assignment, case status tracking, and workload management.
 
 This actor is realised by a digital pathology workflow orchestrator, usually a LIS or a PACS.
@@ -100,8 +99,8 @@ This actor is realised by a digital pathology workflow orchestrator, usually a L
 
 The IMA stores digital pathology images and notifies the PAWM and DAWM of image availability and status changes. In DPIA, this actor receives images through Slide Images Stored [LAB-83] and, optionally, the list of images through Completion Document Stored [LAB-85]. Refer to the IHE PaLM DPIA profile for the full definition of this actor's responsibilities in the image acquisition workflow. In the context of DPOW, the IMA:
 
-- Sends image availability notifications ([LAB-104]) to the PAWM and DAWM when a new whole slide image becomes available.
-- Sends de-association notifications ([LAB-104]) when a physical asset no longer has an image available associated with it.
+- Sends Image Availability Notification [LAB-104] to the PAWM and DAWM when a new whole slide image becomes available.
+- Sends Image Availability Notification [LAB-104] to report de-association when a physical asset no longer has an image available associated with it.
 
 ### 1:XX.1.2 Transaction Descriptions
 
@@ -341,7 +340,7 @@ sequenceDiagram
 
 A pathologist or histotechnologist, via the DAWM, requests additional work on a physical asset - such as immunohistochemistry (IHC), FISH, or a recut of an existing block. The DAWM places the order to the PAWM, which fulfils it and responds.
 
-- **Actors:** DAWM (order placer), PAWM (order filler)
+- **Actors:** DAWM (places the work order), PAWM (fulfils the work order)
 - **Transactions:** Place Work Order [LAB-102] (DAWM->PAWM), Accept Work Order [LAB-103] (PAWM->DAWM)
 - **Option:** Additional Work Order Option (`DPOW-WORDER`)
 
@@ -373,7 +372,7 @@ sequenceDiagram
   PAWM->>DAWM: [LAB-100] New slide registered
 ```
 
-#### 1:XX.4.2.6 Use Case #6: Digital Image Availability Notification
+#### 1:XX.4.2.6 Use Case #6: Image Availability Notification
 
 ##### Use Case Description
 
@@ -451,7 +450,7 @@ This section is informative, not normative. It is intended to put this profile i
 
 ### 1:XX.6.1 DPIA - Digital Pathology Workflow - Image Acquisition
 
-DPOW is designed to operate in conjunction with the IHE PaLM DPIA profile. DPIA covers the acquisition of digital images from physical glass slides. DPOW covers the upstream specimen registration workflow and the downstream image availability notification. Implementers should implement both profiles to achieve a complete end-to-end digital pathology workflow.
+DPOW is designed to operate in conjunction with the IHE PaLM DPIA profile. DPIA covers the acquisition of digital images from physical glass slides. DPOW covers the upstream specimen registration workflow and the downstream image availability notification [LAB-104]. Implementers should implement both profiles to achieve a complete end-to-end digital pathology workflow.
 
 The IMA actor in DPOW corresponds to the Image Manager / Image Archive actor in DPIA.
 
