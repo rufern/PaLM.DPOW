@@ -4,7 +4,7 @@ DPOW addresses the data flows required to:
 
 - Register physical assets (specimens, blocks, slides) from the PAWM to the DAWM
 - Synchronise case-level updates (status and other case-level data) between PAWM and DAWM
-- Place and accept work orders for specimen processing
+- Place and accept work orders for additional work on physical assets
 - Notify relevant actors of digital image availability
 
 DPOW represents an intermediate layer in the full clinical digital pathology workflow. The upstream image acquisition workflow is covered by the IHE PaLM DPIA profile. Diagnostic reporting and result distribution are covered by other profiles (e.g., APSR). Together, these profiles constitute the full integration requirements for a clinical digital pathology deployment.
@@ -108,7 +108,7 @@ The transactions in this profile are specified in detail in Volume 2:
 
 - Physical Asset Registration [LAB-100] - the PAWM registers a specimen, block, or slide and broadcasts its metadata to the DAWM.
 - Case Update [LAB-101] - the PAWM or DAWM synchronises case-level data (status and other case-level updates).
-- Place Work Order [LAB-102] - the DAWM orders additional work on a physical specimen.
+- Place Work Order [LAB-102] - the DAWM orders additional work on a physical asset.
 - Accept Work Order [LAB-103] - the PAWM notifies the DAWM that a work order has been accepted and fulfilled.
 - Image Availability Notification [LAB-104] - the IMA notifies availability or de-association of a WSI.
 
@@ -136,11 +136,11 @@ Both actors (PAWM and DAWM) SHALL declare the same set of [LAB-100] options to e
 
 ### 1:XX.2.1 Specimen Registration Option
 
-The Specimen Registration Option (`DPOW-SPECIMEN`) adds support for specimen/container registration. Laboratories that perform accessioning-level integration with the DAWM should implement this option.
+The Specimen Registration Option (`DPOW-SPECIMEN`) adds support for specimen registration. Laboratories that perform accessioning-level integration with the DAWM should implement this option.
 
 ### 1:XX.2.2 Block Registration Option
 
-The Block Registration Option (`DPOW-BLOCK`) adds support for block/cassette registration. Laboratories that expose grossing workflow data to the DAWM should implement this option.
+The Block Registration Option (`DPOW-BLOCK`) adds support for block registration. Laboratories that expose grossing workflow data to the DAWM should implement this option.
 
 ### 1:XX.2.3 Additional Work Order Option
 
@@ -176,8 +176,8 @@ DPOW relies on the hierarchical physical asset model established in the Proposed
 graph TD
   P["Patient"]
   C["Case"]
-  S["Gross Tissue\n-> registered via [LAB-100]\n(Specimen Registration Option)"]
-  B["Block / Cassette\n-> registered via [LAB-100]\n(Block Registration Option)"]
+  S["Specimen\n-> registered via [LAB-100]\n(Specimen Registration Option)"]
+  B["Block\n-> registered via [LAB-100]\n(Block Registration Option)"]
   G["Glass Slide\n-> registered via [LAB-100]"]
   D["Digital Image\n-> notified via [LAB-104]"]
 
@@ -205,7 +205,7 @@ Use cases are informative, not normative; "SHALL" language is not used in this s
 
 ##### Use Case Description
 
-Upon receipt of a surgical specimen, the PAWM registers the specimen (container) and broadcasts its availability to the DAWM. This allows the DAWM to create a placeholder for the case and begin tracking the physical asset through the pathology workflow.
+Upon receipt of a surgical specimen, the PAWM registers the specimen and broadcasts its availability to the DAWM. This allows the DAWM to create a placeholder for the case and begin tracking the physical asset through the pathology workflow.
 
 - **Actors:** PAWM (source), DAWM (destination)
 - **Transaction:** Physical Asset Registration [LAB-100]
@@ -214,7 +214,7 @@ Upon receipt of a surgical specimen, the PAWM registers the specimen (container)
 **Key parameters:**
 
 - Case accession number (unique per organisation; aligned with DPIA)
-- Container ID (unique per case)
+- Specimen ID (unique per case)
 - Specimen source site (ideally coded in SNOMED CT), e.g., breast structure
 - Specimen type, e.g., tissue
 - Fixative, e.g., formalin
@@ -458,7 +458,7 @@ This section is informative, not normative. It is intended to put this profile i
 
 ### 1:XX.6.1 DPIA - Digital Pathology Workflow - Image Acquisition
 
-DPOW is designed to operate in conjunction with the IHE PaLM DPIA profile. DPIA covers the acquisition of digital images from physical glass slides. DPOW covers the upstream specimen registration workflow and the downstream image availability notification [LAB-104]. Implementers should implement both profiles to achieve a complete end-to-end digital pathology workflow.
+DPOW is designed to operate in conjunction with the IHE PaLM DPIA profile. DPIA covers the acquisition of digital images from physical glass slides. DPOW covers the upstream physical asset registration workflow and the downstream image availability notification [LAB-104]. Implementers should implement both profiles to achieve a complete end-to-end digital pathology workflow.
 
 The IMA actor in DPOW corresponds to the Image Manager / Image Archive actor in DPIA.
 
