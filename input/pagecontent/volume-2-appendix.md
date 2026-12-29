@@ -21,7 +21,7 @@ This appendix defines the DPOW message abstract syntax and the HL7 v2 segments u
 
 Every DPOW transaction uses a constrained HL7 v2.5.1 `OML^O21` message; the response is `ORL^O22`. The static definition tables below give the abstract syntax for each message profile - identified by MSH-21 - listing each segment and segment group with its usage and cardinality `[min..max]` (`0` = optional, `*` = repeatable). Segment groups are delimited by `--- GROUP begin` and `--- GROUP end` rows and follow the standard `OML^O21` groups (PATIENT, PATIENT_VISIT, ORDER, TIMING, OBSERVATION_REQUEST, OBSERVATION, SPECIMEN). Following the HL7 abstract syntax convention used in DPIA, `[ ]` encloses an optional segment or segment group, `{ }` a repeating one, and `[{ }]` an optional repeating one; a required non-repeating group carries no delimiter. Message profiles that share the same abstract syntax are listed together.
 
-**Physical Asset Registration** - `DPOW-SPECIMEN^IHE`, `DPOW-BLOCK^IHE`, `DPOW-SLIDE^IHE` (Physical Asset Registration [LAB-100])
+**Physical Asset Registration** - `LAB-100^IHE` with `DPOW-SPECIMEN^IHE`, `DPOW-BLOCK^IHE`, or `DPOW-SLIDE^IHE` (Physical Asset Registration [LAB-100])
 
 <p id="tA-1" class="tableTitle"><strong>Table 2:A-1: OML^O21 Static Definition - Physical Asset Registration [LAB-100]</strong></p>
 
@@ -55,7 +55,7 @@ Every DPOW transaction uses a constrained HL7 v2.5.1 `OML^O21` message; the resp
 
 Note 1: PRT is a pre-adoption from HL7 v2.7
 
-**Case Update** - `DPOW-CASE-UPDATE^IHE` (Case Update [LAB-101])
+**Case Update** - `LAB-101^IHE` (Case Update [LAB-101])
 
 <p id="tA-2" class="tableTitle"><strong>Table 2:A-2: OML^O21 Static Definition - Case Update [LAB-101]</strong></p>
 
@@ -77,7 +77,7 @@ Note 1: PRT is a pre-adoption from HL7 v2.7
 
 Note 1: PRT is a pre-adoption from HL7 v2.7
 
-**Place Work Order** - `DPOW-PLACE-WO^IHE` (Place Work Order [LAB-102])
+**Place Work Order** - `LAB-102^IHE` (Place Work Order [LAB-102])
 
 <p id="tA-3" class="tableTitle"><strong>Table 2:A-3: OML^O21 Static Definition - Place Work Order [LAB-102]</strong></p>
 
@@ -109,7 +109,7 @@ Note 1: ORC-1 Order Control SHALL be valued `NW`.
 
 Note 2: SPM-3 carries the parent asset identifier and SPM-2.1 the placer-assigned temporary identifier; see A.4.
 
-**Accept Work Order** - `DPOW-ACCEPT-WO^IHE` (Accept Work Order [LAB-103])
+**Accept Work Order** - `LAB-103^IHE` (Accept Work Order [LAB-103])
 
 <p id="tA-4" class="tableTitle"><strong>Table 2:A-4: OML^O21 Static Definition - Accept Work Order [LAB-103]</strong></p>
 
@@ -134,7 +134,7 @@ Note 1: ORC-5 Order Status SHALL be valued `CM`.
 
 Note 2: SPM-2.1 carries the placer-assigned identifier and SPM-2.2 the filler-assigned definitive identifier; see A.4.
 
-**Image Availability Notification** - `DPOW-IMAGE-NOTIF^IHE` (Image Availability Notification [LAB-104])
+**Image Availability Notification** - `LAB-104^IHE` (Image Availability Notification [LAB-104])
 
 <p id="tA-5" class="tableTitle"><strong>Table 2:A-5: OML^O21 Static Definition - Image Availability Notification [LAB-104]</strong></p>
 
@@ -180,23 +180,25 @@ Note 1: For [LAB-102], ORC-1 Order Control conveys the PAWM's response to the wo
 |---|---|---|---|---|
 | 9 | MSG | R | [1..1] | Message Type |
 | 12 | VID | R | [1..1] | Version ID (2.5.1) |
-| 21 | EI | R | [1..1] | Message Profile Identifier |
+| 21 | EI | R | [1..*] | Message Profile Identifier |
 {: .grid}
 
-MSH-21 SHALL reference the applicable DPOW transaction. The last column links each message profile to the actor option, defined in Volume 1, Section 1:XX.2, that governs its support; "-" means that support does not depend on an option.
+The first occurrence of MSH-21 SHALL carry the transaction number, e.g., `LAB-101^IHE`, following the convention of the PaLM Technical Framework (PaLM TF-2b, Appendix C.4) and DPIA. In [LAB-100], a second occurrence SHALL carry the asset type, because the transaction number alone does not distinguish specimens, blocks, and slides. The `ORL^O22` acknowledgement SHALL carry the transaction number of the message it responds to. Additional identifiers MAY follow.
+
+The last column of the following table links each message profile to the actor option, defined in Volume 1, Section 1:XX.2, that governs its support; "-" means that support does not depend on an option.
 
 | IHE DPOW Transaction | Transaction Name | MSH-21 Value | Volume 1 Option (Profile Option Identifier) |
 |---|---|---|---|
-| LAB-100 (specimen) | Physical Asset Registration - Specimen | `DPOW-SPECIMEN^IHE` | Specimen Registration Option (`DPOW-SPECIMEN`) |
-| LAB-100 (block) | Physical Asset Registration - Block | `DPOW-BLOCK^IHE` | Block Registration Option (`DPOW-BLOCK`) |
-| LAB-100 (slide) | Physical Asset Registration - Slide | `DPOW-SLIDE^IHE` | - (required) |
-| LAB-101 | Case Update | `DPOW-CASE-UPDATE^IHE` | - (required) |
-| LAB-102 | Place Work Order | `DPOW-PLACE-WO^IHE` | Additional Work Order Option (`DPOW-WORDER`) |
-| LAB-103 | Accept Work Order | `DPOW-ACCEPT-WO^IHE` | Additional Work Order Option (`DPOW-WORDER`) |
-| LAB-104 | Image Availability Notification | `DPOW-IMAGE-NOTIF^IHE` | - (required) |
+| LAB-100 (specimen) | Physical Asset Registration - Specimen | `LAB-100^IHE~DPOW-SPECIMEN^IHE` | Specimen Registration Option (`DPOW-SPECIMEN`) |
+| LAB-100 (block) | Physical Asset Registration - Block | `LAB-100^IHE~DPOW-BLOCK^IHE` | Block Registration Option (`DPOW-BLOCK`) |
+| LAB-100 (slide) | Physical Asset Registration - Slide | `LAB-100^IHE~DPOW-SLIDE^IHE` | - (required) |
+| LAB-101 | Case Update | `LAB-101^IHE` | - (required) |
+| LAB-102 | Place Work Order | `LAB-102^IHE` | Additional Work Order Option (`DPOW-WORDER`) |
+| LAB-103 | Accept Work Order | `LAB-103^IHE` | Additional Work Order Option (`DPOW-WORDER`) |
+| LAB-104 | Image Availability Notification | `LAB-104^IHE` | - (required) |
 {: .grid}
 
-Profile Option Identifiers identify actor options (Volume 1); they are not message content and are never sent in MSH-21.
+Profile Option Identifiers identify actor options (Volume 1); they are not message content and are never sent in MSH-21. The asset type values `DPOW-SPECIMEN^IHE` and `DPOW-BLOCK^IHE` resemble the identifiers of the options that govern them, but they identify the type of asset in a message, not the options a system supports.
 
 ### A.2 ORC Segment
 
@@ -208,25 +210,12 @@ Profile Option Identifiers identify actor options (Volume 1); they are not messa
 | 5 | ID | O | [0..1] | Order Status | IP |
 | 15 | DTM | O | [0..1] | Order Effective Date/Time | 20250526094900 |
 | 25 | CWE | O | [0..1] | Order Status Modifier | PRE_DONE^Pre-analytical Complete^99DPOW |
-| 34 | CWE | O | [0..*] | Order Workflow Profile | (see value set below) |
-| 35 | ID | O | [0..1] | Action Code | U |
 | 38 | EI | RE | [0..1] | Filler Order Group Number | S25.0001 |
 {: .grid}
 
 **ORC-25** carries the case milestone in Case Update [LAB-101], coded with the DPOW Case Status value set. When ORC-25 is valued, ORC-25.3 (Name of Coding System) SHALL be valued, with `99DPOW` for the DPOW codes. See [LAB-101], Table 2:3.LAB-101.4.1.2-1, for the codes and their meanings.
 
-**ORC-34 Order Workflow Profile - Proposed Value Set**
-
-> **Pre-adoption note:** ORC-34 was introduced in HL7 v2.9. Its use in DPOW (targeting HL7 v2.5.1) is a pre-adoption. Implementations SHALL declare support for this field.
-
 > **Pre-adoption note:** ORC-38 (Filler Order Group Number) was introduced in HL7 v2.9. Its use in DPOW (targeting HL7 v2.5.1) is a pre-adoption to carry the case accession number for DPIA alignment; implementations SHALL declare support for this field.
-
-| Value | Display Name | Comment |
-|---|---|---|
-| IMAGE | Image | LIS-driven workflow and reporting |
-| PACS-WORKFLOW | PACS Workflow | PACS-driven workflow and reporting on LIS |
-| PACS-REPORTING | PACS Reporting | PACS-driven workflow and reporting |
-{: .grid}
 
 ### A.3 OBR Segment
 

@@ -6,10 +6,10 @@ Revision 0.1 (Draft for Public Comment) incorporates the outcomes of the ECDP 20
 
 - **Actors renamed.** Laboratory Specimen Manager (LSM) -> **Physical Asset Workflow Manager (PAWM)**; Digital Pathology Workflow Manager (DPWM) -> **Digital Asset Workflow Manager (DAWM)**. Adopted informally at ECDP 2026; no formal ballot has taken place.
 - **Transactions renumbered** from letter-based placeholders (LAB-T/U/V/W/X/Y/Z) to the numeric range **LAB-100 ... LAB-104**, chosen to avoid collision with the DPIA transactions (LAB-80 to LAB-87 as of Rev 1.5). Numbers remain provisional pending DCC assignment.
-- **Physical asset registration collapsed** into a single transaction **Physical Asset Registration [LAB-100]**, with the asset type (specimen / block / slide) distinguished by the MSH-21 profile identifier (`DPOW-SPECIMEN^IHE`, `DPOW-BLOCK^IHE`, `DPOW-SLIDE^IHE`) rather than three separate transactions.
+- **Physical asset registration collapsed** into a single transaction **Physical Asset Registration [LAB-100]**, with the asset type (specimen / block / slide) distinguished by an asset type value in MSH-21 (`DPOW-SPECIMEN^IHE`, `DPOW-BLOCK^IHE`, `DPOW-SLIDE^IHE`) rather than three separate transactions.
 - **New bidirectional Case Update [LAB-101]** transaction for case-level synchronisation (case status and other case-level data) between PAWM and DAWM.
 - **Digital slide management / archival** (a DAWM-initiated request to the IMA) was considered but deferred; its conveyance is unsettled. See Issue 8.
-- **HL7 version fixed to v2.5.1** with named pre-adoptions (PRT, ORC-34, SAC-48, ORC-38), replacing the earlier v2.5.1-vs-v2.9.1 ambiguity (Issue 3).
+- **HL7 version fixed to v2.5.1** with named pre-adoptions (PRT, SAC-48, ORC-38), replacing the earlier v2.5.1-vs-v2.9.1 ambiguity (Issue 3).
 - **Preparation metadata moved to OBX-5** (fixative, embedding medium, stain), aligning with DPIA; SPM-6 is forbidden, as in DPIA. Unstained slides are stated explicitly with the SNOMED CT code `418731009` (No stain applied).
 
 Further changes made while preparing Revision 0.1:
@@ -18,6 +18,8 @@ Further changes made while preparing Revision 0.1:
 - **Case status codes revised.** The ORC-25 codes describe case workflow milestones (`GROSS_DONE`, `PRE_DONE`, `ASSIGNED`, `READING`, `VERIFIED`), as discussed at ECDP 2026, instead of report statuses, and are sent with their coding system in ORC-25.3. The availability of all expected images is derived from [LAB-104] instead of being reported in [LAB-101] (Issue 10).
 - **DICOM UIDs removed from Image Availability Notification [LAB-104].** The OBX segments carrying the Study and Series Instance UIDs are removed, as discussed at ECDP 2026, so that receivers do not store references that can become outdated. The message identifies the images by slide ID and accession number, and receivers look them up in the IMA.
 - **One term for the received material.** "Specimen" is used throughout in place of "specimen/container" and "gross tissue". The ECDP 2026 meeting notes proposed "gross tissue"; "specimen" was preferred because it matches the option name and the MSH-21 value and also covers material other than tissue, such as cytology fluids. Both terms are defined in the glossary.
+- **MSH-21 aligned with DPIA.** MSH-21 carries the transaction number (e.g., `LAB-101^IHE`) instead of a descriptive value (e.g., `DPOW-CASE-UPDATE^IHE`). [LAB-100] additionally carries the asset type. The Profile Option Identifiers are unchanged. The values follow the provisional transaction numbers and will change with them if DCC assigns different ones.
+- **ORC-34 (Order Workflow Profile) and ORC-35 (Action Code) removed.** Neither field exists in HL7 v2.5.1, and no DPOW transaction used them. The workflow variant that ORC-34 described (which system drives the workflow and where the report is written) is agreed at deployment, and MSH-21 already identifies the transaction and asset type.
 
 ## Issues
 
@@ -126,7 +128,6 @@ This profile targets HL7 v2.5.1. Pre-adoptions from later versions used in this 
 
 - `SAC-48` (Container Material, v2.9.1) - pre-adopted to support the `WSI` value.
 - `PRT` (Participation, v2.7+) - pre-adopted for pathologist identification; v2.5.1 fallback is `OBR-32` for reading pathologist.
-- `ORC-34` (Order Workflow Profile, v2.9) - pre-adopted to carry the workflow routing profile identifier (IMAGE, PACS-WORKFLOW, PACS-REPORTING).
 - `ORC-38` (Filler Order Group Number, v2.9) - pre-adopted to carry the case accession number for alignment with DPIA (see Closed Issue 7).
 
 **Issue 7 - Accession Number Field: SPM-30 and ORC-38**
