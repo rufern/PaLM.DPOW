@@ -80,9 +80,10 @@ Appendix A is normative. These rules keep it coherent:
 - **Usage codes:** R, RE, O, C, and X, defined in `index.md`. DPOW may be stricter than HL7, never less strict (HL7 v2.5.1 Section 2.12.6): R stays R, and C may only become R. Every C needs its condition in the text.
 - **Segment tables:** LEN, DT, TBL#, and ITEM# come from HL7 v2.5.1. Mark and explain every exception below the table.
 - **MSH-21:** the first value is the transaction number, e.g., `LAB-101^IHE`. [LAB-100] adds the asset type, e.g., `DPOW-SLIDE^IHE`. Profile Option Identifiers are not message content.
-- **Order numbers:** ORC-2/ORC-3 equal OBR-2/OBR-3 and are always valued. In [LAB-102] and [LAB-103], ORC-2 is the number of the work order.
+- **Order numbers:** ORC-2/ORC-3 equal OBR-2/OBR-3 and are always valued, except in [LAB-104], where they are sent only if known to the IMA. In [LAB-102] and [LAB-103], ORC-2 is the number of the work order.
 - **Accession number:** always sent in ORC-38, and also in SPM-30 when SPM is present, with the same value.
 - **Asset IDs:** the asset is in SPM-2 and its parent in SPM-3.1.
+- **Assigning authority:** asset IDs in SPM-2 and SPM-3.1 are always sent with the system that issued them, e.g., `B23-17890-A1-01&PAWM`.
 - **Specimen preparation:** fixative, embedding medium, and stain are sent in OBX after SPM. SPM-6 is not used. An unstained slide is stated explicitly.
 - **Work orders:** a rejected order is answered with `ORC-1 = UA` in the `ORL^O22`. [LAB-103] is sent only when the order has been fulfilled.
 - **Availability of all images:** no message states it. The receiver derives it as described in `LAB-104.md`.
