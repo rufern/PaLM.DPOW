@@ -19,7 +19,7 @@ Integration testing in this context is where two SUTs of paired actors test agai
 
 ## Proposed Connectathon Test Scenarios
 
-*(Draft - for discussion at PaLM TC. Pass criteria require validation - see WI-DPOW-01.)*
+*(Draft - for discussion at PaLM TC. Pass criteria depend on the confirmation of the message structure - see Open Issue 12.)*
 
 | Test ID | Description | Actors | Option | Pass Criteria |
 |---|---|---|---|---|
@@ -28,7 +28,7 @@ Integration testing in this context is where two SUTs of paired actors test agai
 | DPOW-T03 | Stained slide registration [LAB-100] `DPOW-SLIDE^IHE` | PAWM -> DAWM | - | Slide appears in DAWM with correct OBX stain metadata |
 | DPOW-T04 | Unstained slide + stain update ([LAB-100] x 2) | PAWM -> DAWM | - | First message carries stain OBX = `418731009` (No stain applied) and placeholder created; placeholder updated with actual stain OBX when stained |
 | DPOW-T05 | Case status update [LAB-101] | PAWM <-> DAWM | - | Correct ORC-5/ORC-25 pair received, with ORC-25.3 = `99DPOW`; `ORL^O22` AA returned |
-| DPOW-T06 | Work order - IHC ([LAB-102] + [LAB-103]) | DAWM -> PAWM -> DAWM | `DPOW-WORDER` | Order placed and acknowledged (accept / ORC-1 UA if not fulfillable); on acceptance a single [LAB-103] fulfilment received (ORC-5 CM, SPM-2.2 set); new [LAB-100] slide follows |
+| DPOW-T06 | Work order - IHC ([LAB-102] + [LAB-103]) | DAWM -> PAWM -> DAWM | `DPOW-WORDER` | Order placed with the procedure in OBR-4 and the stain in OBX, and acknowledged (accept / ORC-1 UA if not fulfillable); on acceptance a single [LAB-103] fulfilment received (ORC-5 CM, SPM-2.2 set, preparation OBX present); new [LAB-100] slide follows |
 | DPOW-T07 | Image Availability Notification [LAB-104] SPM-20=Y | IMA -> PAWM, DAWM | - | DAWM marks case ready once `PRE_DONE` has been received and every slide with SAC-48 = `WSI` has an available image |
 | DPOW-T08 | Image de-association [LAB-104] SPM-20=N | IMA -> PAWM, DAWM | - | PAWM and DAWM clear the images-available indication for the slide |
 | DPOW-T09 | Full workflow end-to-end | PAWM + IMA + DAWM | - | All steps of DPOW-T01 through T08 that apply to the options both partners declare complete in sequence |

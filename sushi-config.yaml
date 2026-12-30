@@ -73,7 +73,7 @@ pages:
     title: "2:3.LAB-104 Image Availability Notification [LAB-104]"
     generation: markdown
   volume-2-appendix.md:
-    title: "2:Appendices Volume 2 Appendices (HL7 Segments, Message Templates)"
+    title: "2:Appendices Volume 2 Appendices (HL7 Segments, Message Examples)"
     generation: markdown
   other.md:
     title: Changes to Other IHE Specifications

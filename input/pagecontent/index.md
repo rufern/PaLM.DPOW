@@ -8,7 +8,7 @@ This supplement is a **Draft for Public Comment**. See the significant changes a
 
 </div>
 
-> **Editorial note:** The transaction numbers used throughout this guide (LAB-100 through LAB-104) are placeholders and have not yet been formally agreed; they are pending assignment by the IHE Domain Coordination Committee (DCC).
+> **Editorial note:** The transaction numbers used throughout this guide (LAB-100 through LAB-104) are placeholders and have not yet been formally agreed; they are pending assignment by the IHE Domain Coordination Committee (DCC). The section numbers derived from them are provisional too.
 
 ### Ecosystem Overview
 
@@ -37,7 +37,6 @@ graph LR
   IMA --> DAWM
   PAWM --> DAWM
   DAWM --> PAWM
-  DAWM --> IMA
 
   style EHR fill:#f0f0f0,stroke:#b0b0b0,color:#1a1a1a
   style SCANNER fill:#ededed,stroke:#999999,color:#1a1a1a
@@ -67,13 +66,14 @@ This guide is organized into the following sections:
    1. Place Work Order [LAB-102]
    1. Accept Work Order [LAB-103]
    1. Image Availability Notification [LAB-104]
-   1. Volume 2 Appendices - Message abstract syntax and common HL7 segment definitions
+   1. Volume 2 Appendices - Message abstract syntax, common HL7 segment definitions, and message examples
 3. Volume 3: Content Modules - *Not applicable. DPOW defines no content modules.*
 4. Volume 4: National Extensions - *Not applicable. DPOW defines no national extensions.*
 5. Other
    1. Changes to Other IHE Specifications
    1. Download and Analysis
    1. Test Plan
+   1. Significant Changes and Issues
 
 See also the Table of Contents and the index of Artifacts defined as part of this implementation guide.
 
@@ -90,6 +90,7 @@ Because DPOW is an HL7 v2.5.1 messaging profile, conformance for individual mess
 | **O** | Optional |
 | **C** | Conditional |
 | **X** | Not supported |
+{: .grid}
 
 #### Must Support
 

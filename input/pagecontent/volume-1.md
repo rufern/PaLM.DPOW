@@ -150,7 +150,7 @@ The Additional Work Order Option (`DPOW-WORDER`) covers Place Work Order [LAB-10
 
 ## 1:XX.3 DPOW Required Actor Groupings
 
-An actor from this profile SHALL implement all of the required transactions in this profile **in addition to all** of the requirements for the grouped actor (Column 2).
+An actor from this profile SHALL implement all of the required transactions in this profile. Table 1:XX.3-1 lists the actors that it may be grouped with. When an actor is grouped, the requirements of the grouped actor (Column 2) also apply.
 
 <p id="tXX.3-1" class="tableTitle"><strong>Table 1:XX.3-1: DPOW - Required Actor Groupings</strong></p>
 
@@ -266,7 +266,7 @@ sequenceDiagram
 
 ##### Use Case Description
 
-Glass slides are created from blocks. Each slide (stained or unstained) is registered by the PAWM and broadcast to the DAWM. Unstained slides create placeholders indicating that a stained slide is pending or forthcoming.
+Glass slides are created from blocks or, e.g., in cytology, directly from the specimen. Each slide (stained or unstained) is registered by the PAWM and broadcast to the DAWM. An unstained slide is often prepared in advance, for efficiency. It is registered as a placeholder and may be stained later, e.g., when the pathologist orders a stain.
 
 - **Actors:** PAWM (source), DAWM (destination)
 - **Transaction:** Physical Asset Registration [LAB-100]
@@ -275,7 +275,7 @@ Glass slides are created from blocks. Each slide (stained or unstained) is regis
 **Key parameters:**
 
 - Slide ID (unique per case)
-- Parent block ID
+- Parent block ID, or parent specimen ID if the slide is made without a block
 - Stain information, e.g., haematoxylin and eosin (H&E)
 - Container type (glass slide)
 - Whether the slide is expected to be scanned
@@ -289,9 +289,9 @@ sequenceDiagram
   participant DAWM as DAWM
 
   PAWM->>DAWM: [LAB-100] Slide registered - unstained
-  Note over DAWM: Placeholder created<br/>(slide pending staining)
+  Note over DAWM: Placeholder created<br/>(slide not yet stained)
 
-  Note over PAWM: Slide proceeds to stainer
+  Note over PAWM: Slide is stained later
 
   PAWM->>DAWM: [LAB-100] Slide updated - stained
   Note over DAWM: Placeholder updated<br/>with stain metadata
@@ -354,9 +354,15 @@ A pathologist or histotechnologist, via the DAWM, requests additional work on a 
 **Key parameters:**
 
 - Parent asset (e.g., block) on which the additional work is requested
-- Requested technique (e.g., IHC Ki-67, FISH, recut)
-- Provisional identifier assigned by the DAWM to the asset expected to result from the order
+- Requested technique (e.g., IHC, FISH, recut)
+- Requested stain, if the order is for a slide (e.g., Ki-67)
+- Provisional identifier assigned by the DAWM to the asset expected to result from the order or, for work on an existing slide, the identifier of that slide
 - On fulfilment: the definitive identifier assigned by the PAWM to the new asset, returned together with the DAWM's provisional identifier so that the DAWM can correlate the two
+- On fulfilment: the preparation of the new asset or existing slide (fixation, embedding, and staining), as in a registration
+
+Each new slide is ordered with its own work order. A panel on several slides is therefore placed as several work orders.
+
+A work order can also request work on an existing slide, e.g., to stain a slide that was registered unstained. The slide keeps its identifier, and the PAWM reports the staining as an update of the registered slide.
 
 [LAB-103] is sent once, when the PAWM has accepted and fulfilled the order. If the PAWM cannot accept or fulfil the order (e.g., insufficient material), it rejects the order in its response to [LAB-102], and no [LAB-103] is sent.
 
@@ -458,7 +464,7 @@ This section is informative, not normative. It is intended to put this profile i
 
 ### 1:XX.6.1 DPIA - Digital Pathology Workflow - Image Acquisition
 
-DPOW is designed to operate in conjunction with the IHE PaLM DPIA profile. DPIA covers the acquisition of digital images from physical glass slides. DPOW covers the upstream physical asset registration workflow and the downstream image availability notification [LAB-104]. Implementers should implement both profiles to achieve a complete end-to-end digital pathology workflow.
+DPOW is designed to operate in conjunction with the IHE PaLM DPIA profile. DPIA covers the acquisition of digital images from physical glass slides. DPOW covers the upstream physical asset registration workflow and the downstream image availability notification [LAB-104]. Together, the two profiles cover the end-to-end digital pathology workflow.
 
 The IMA actor in DPOW corresponds to the Image Manager / Image Archive actor in DPIA.
 
