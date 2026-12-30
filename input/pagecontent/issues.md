@@ -9,7 +9,7 @@ Revision 0.1 (Draft for Public Comment) incorporates the outcomes of the ECDP 20
 - **Physical asset registration collapsed** into a single transaction **Physical Asset Registration [LAB-100]**, with the asset type (specimen / block / slide) distinguished by an asset type value in MSH-21 (`DPOW-SPECIMEN^IHE`, `DPOW-BLOCK^IHE`, `DPOW-SLIDE^IHE`) rather than three separate transactions.
 - **New bidirectional Case Update [LAB-101]** transaction for case-level synchronisation (case status and other case-level data) between PAWM and DAWM.
 - **Digital slide management / archival** (a DAWM-initiated request to the IMA) was considered but deferred; its conveyance is unsettled. See Issue 8.
-- **HL7 version fixed to v2.5.1** with named pre-adoptions (PRT, SAC-48, SPM-30, ORC-38), replacing the earlier v2.5.1-vs-v2.9.1 ambiguity (Issue 3).
+- **HL7 version fixed to v2.5.1** with named pre-adoptions (PRT, SAC-48, SPM-30, ORC-38, NTE following SAC, and the data type of OBX-4), replacing the earlier v2.5.1-vs-v2.9.1 ambiguity (Issue 3).
 - **Preparation metadata moved to OBX-5** (fixative, embedding medium, stain), aligning with DPIA; SPM-6 is forbidden, as in DPIA. Unstained slides are stated explicitly with the SNOMED CT code `418731009` (No stain applied).
 
 Further changes made while preparing Revision 0.1:
@@ -22,6 +22,10 @@ Further changes made while preparing Revision 0.1:
 - **ORC-34 (Order Workflow Profile) and ORC-35 (Action Code) removed.** Neither field exists in HL7 v2.5.1, and no DPOW transaction used them. The workflow variant that ORC-34 described (which system drives the workflow and where the report is written) is agreed at deployment, and MSH-21 already identifies the transaction and asset type.
 - **Usage codes defined per transaction.** The ORC, OBR, and SPM tables in Volume 2 Appendix A have one usage column per transaction. No usage code is less strict than in HL7 v2.5.1. The accession number is required in every transaction, because asset identifiers are only unique within a case. The placer and filler order numbers are also required in every transaction. The content of OBR-4 is defined for each transaction; the fixed value used in [LAB-104] is a proposed DPOW code.
 - **Segment tables aligned with DPIA.** The segment tables in Volume 2 Appendix A have the columns LEN, TBL#, and ITEM#, and use the HL7 v2.5.1 data types (e.g., `TS` instead of `DTM`). The maximum length of the order numbers (ORC-2, ORC-3, OBR-2, and OBR-3) is extended to 50 characters, following DPIA. SPM-30 occurs exactly once, as in DPIA, because it carries the same accession number as ORC-38. The field mapping tables of the transaction pages no longer repeat usage codes and common fields, which are specified only in Appendix A.
+- **Message structures checked against HL7 v2.5.1.** The CONTAINER group is shown in Table 2:A-1. In Table 2:A-6, the ORDER group is inside the PATIENT group, as HL7 v2.5.1 defines it. Order-level comments follow OBR. Confirmation by the PaLM TC is still open (Issue 12).
+- **Preparation metadata OBX segments aligned with DPIA.** OBX-2 is `CE`, OBX-4 groups the substances of a stain with the data type OG (e.g., `^1^1` and `^1^2`), and OBX-11 is `O` instead of `F`, because the segments describe the asset and are not the result of a test.
+- **Comment types named after the assets.** The proposed NTE-4 values are `SPECIMEN` (previously `SBOX`), `BLOCK`, and the new `SLIDE`.
+- **Message examples added** in Volume 2 Appendix B.
 
 ## Issues
 
@@ -35,9 +39,9 @@ As issues are submitted they are managed on [GitHub Issues](https://github.com/I
 
 **Issue 4 - Unstained Slide Handling**
 
-Working with pre-existing or newly created unstained slides raises an open question. It is unclear whether [LAB-100] (with `DPOW-SLIDE^IHE`) covers both ordering a new slide and registering an unstained slide, and how the slide identifier lifecycle is managed across the staining process - specifically whether a (re)stained slide retains its SPM-2 identifier or receives a new one, and how lineage (SPM-3) is maintained. How the unstained state itself is coded is covered by Open Issue 11.
+DPOW assumes that a slide keeps its identifier (SPM-2.1) and its parent (SPM-3.1) when it is stained. The PAWM reports the staining as an update of the registered slide [LAB-100], and the DAWM updates the existing entry. This assumption is open for discussion. It also remains to be clarified whether [LAB-100] (with `DPOW-SLIDE^IHE`) covers only the registration of an unstained slide, or also the ordering of a new slide. How the unstained state itself is coded is covered by Open Issue 11.
 
-> **Action Point:** Define the SPM-2 identifier lifecycle across the unstained-to-stained transition and how SPM-3 lineage is maintained, and align it with DPIA.
+> **Action Point:** Confirm with the PaLM TC that the slide identifier is kept when a slide is stained, and align it with DPIA.
 
 **Issue 5 - AI-Generated Derived Images**
 
@@ -85,7 +89,7 @@ DICOM CP 2082 (draft, not yet part of the DICOM Standard) proposes a "Staining" 
 H&E slide:
 
 ```
-HL7:   OBX|3|CWE|8026-7^Stain method^LN||104210008^Hematoxylin and eosin stain method^SCT||||||F
+HL7:   OBX|3|CE|8026-7^Stain method^LN||104210008^Hematoxylin and eosin stain method^SCT||||||O
 DICOM: Processing type (111701, DCM) = (703857004, SCT, "Staining")
        Staining (703857004, SCT) = (104210008, SCT, "Hematoxylin and eosin stain method")
 ```
@@ -93,7 +97,7 @@ DICOM: Processing type (111701, DCM) = (703857004, SCT, "Staining")
 Unstained slide:
 
 ```
-HL7:   OBX|3|CWE|8026-7^Stain method^LN||418731009^No stain applied^SCT||||||F
+HL7:   OBX|3|CE|8026-7^Stain method^LN||418731009^No stain applied^SCT||||||O
 DICOM: Processing type (111701, DCM) = (703857004, SCT, "Staining")
        Staining (703857004, SCT) = (418731009, SCT, "No stain applied")
 ```
@@ -108,11 +112,14 @@ This needs further discussion and is likely to be aligned with CP 2082. Until it
 
 > **Action Point:** Discuss method-based stain coding with the DPIA authors and DICOM, follow the progress of CP 2082, and update Volume 2 Appendix A.10.1 together with DPIA once the approach is agreed.
 
-**Issue 12 - Order Control Code for Updates (XO)**
+**Issue 12 - Message Structure and Order Control Codes**
 
-DPOW uses ORC-1 = `XO` (Change order/service request, HL7 Table 0119) for updates that do not change a status: changes to a registered physical asset in [LAB-100], and changes to other case-level data, e.g., comments, in [LAB-101]. In HL7, `XO` is intended to be sent by the placer of an order, and `XX` (Order/service changed, unsolicited) by its filler. DPOW does not assign these roles to its actors, and [LAB-101] can be sent by either the PAWM or the DAWM, so `XO` is currently used in both directions.
+The static definitions in Volume 2 Appendix A were checked against HL7 v2.5.1, and the examples in Appendix B are based on them. They are the working assumption of this revision and are open for discussion. This issue replaces Work Item WI-DPOW-01. The points to confirm are:
 
-> **Action Point:** Confirm with the PaLM TC and the HL7 Order Management WG whether `XO` can be used regardless of the sender, or whether `XX` is needed for some updates.
+- **Message structure** - the segments and segment groups used for each transaction, the content of the `ORL^O22` acknowledgements (MSA, ERR, and ORC), and the pre-adoptions listed in Closed Issue 3.
+- **Order control code for updates** - DPOW uses ORC-1 = `XO` (Change order/service request, HL7 Table 0119) for updates that do not change a status: changes to a registered physical asset in [LAB-100], and changes to other case-level data, e.g., comments, in [LAB-101]. In HL7, `XO` is intended to be sent by the placer of an order, and `XX` (Order/service changed, unsolicited) by its filler. DPOW does not assign these roles to its actors, and [LAB-101] can be sent by either the PAWM or the DAWM, so `XO` is currently used in both directions.
+
+> **Action Point:** Before Trial Implementation, confirm the message structure and segment usage with the PaLM TC HL7 working group, and confirm with the PaLM TC and the HL7 Order Management WG whether `XO` can be used regardless of the sender, or whether `XX` is needed for some updates.
 
 ### Closed Issues
 
@@ -132,6 +139,8 @@ This profile targets HL7 v2.5.1. Pre-adoptions from later versions used in this 
 - `PRT` (Participation, v2.7+) - pre-adopted for pathologist identification; v2.5.1 fallback is `OBR-32` for reading pathologist.
 - `SPM-30` (Accession ID, v2.7) - pre-adopted to carry the case accession number at specimen level, as in DPIA (see Closed Issue 7).
 - `ORC-38` (Filler Order Group Number, v2.9) - pre-adopted to carry the case accession number for alignment with DPIA (see Closed Issue 7).
+- The data type `OG` (Observation Grouper) of `OBX-4` (v2.8.2) - pre-adopted to group the substances of a stain, as in DPIA. HL7 v2.5.1 uses `ST`.
+- `NTE` following `SAC` (v2.9) - pre-adopted to carry container-level comments, as in DPIA. HL7 v2.5.1 allows `NTE` after `OBR`, but not after `SAC`.
 
 **Issue 7 - Accession Number Field: SPM-30 and ORC-38**
 

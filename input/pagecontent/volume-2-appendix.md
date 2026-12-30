@@ -1,4 +1,4 @@
-This page collects the Volume 2 appendices for the DPOW profile: the message abstract syntax and the common HL7 v2 message segment definitions (Appendix A).
+This page collects the Volume 2 appendices for the DPOW profile: the message abstract syntax and the common HL7 v2 message segment definitions (Appendix A), and message examples (Appendix B).
 
 All DPOW transactions leverage a constrained profile of HL7 `OML^O21`. The `OML^O21` (Laboratory Order) message initiates each transaction; `ORL^O22` (Laboratory Order Response) is the application acknowledgement.
 
@@ -9,7 +9,7 @@ All DPOW transactions leverage a constrained profile of HL7 `OML^O21`. The `OML^
 - Supports complex orders with multiple specimens, containers, and test requests
 - `ORL^O22` is the direct response from the receiver of the `OML^O21` to its sender
 
-> **Work Item WI-DPOW-01 - Message Structure Validation.** The DPOW message abstract syntax and segment usage require formal validation against the normative HL7 v2.5.1 `OML^O21` / `ORL^O22` structure by the PaLM TC HL7 working group before Trial Implementation.
+> **Open Issue 12:** The message structure and segment usage require confirmation by the PaLM TC HL7 working group before Trial Implementation. Apart from the pre-adoptions listed in Closed Issue 3 (Significant Changes and Issues), the segment order of the static definitions in Appendix A follows HL7 v2.5.1.
 
 ---
 
@@ -19,13 +19,13 @@ This appendix defines the DPOW message abstract syntax and the HL7 v2 segments u
 
 DPOW usage codes can make a field stricter than in the HL7 standard, but never less strict: a field that HL7 requires stays required, and a field that HL7 defines as conditional is either conditional or required. Fields that are not listed keep their HL7 v2.5.1 usage, including those that HL7 requires (e.g., MSH-7, MSH-10, and MSH-11).
 
-The segment tables use the same columns as DPIA. LEN (maximum length), DT (data type), TBL# (HL7 table), and ITEM# (HL7 item number) are taken from HL7 v2.5.1, unless a note below the table states otherwise. For the pre-adopted fields (PRT, SPM-30, ORC-38, and SAC-48), DT, TBL#, and ITEM# are taken from a later HL7 version; LEN is specified only for SPM-30, as in DPIA. "-" means that no value is specified.
+The segment tables use the same columns as DPIA. LEN (maximum length), DT (data type), TBL# (HL7 table), and ITEM# (HL7 item number) are taken from HL7 v2.5.1, unless a note below the table states otherwise. For the pre-adopted fields (PRT, SPM-30, ORC-38, and SAC-48), DT, TBL#, and ITEM# are taken from a later HL7 version; LEN is specified only for SPM-30, as in DPIA. The data type of OBX-4 is also pre-adopted (see A.10.1). "-" means that no value is specified.
 
 The ORC, OBR, and SPM tables (A.2 to A.4) have one usage column per transaction, because the same field can have a different usage in different transactions. The column heading also names the sending actor. The transactions are Physical Asset Registration [LAB-100], Case Update [LAB-101], Place Work Order [LAB-102], Accept Work Order [LAB-103], and Image Availability Notification [LAB-104]. The cardinality is the range across all transactions; a field with usage R occurs at least once.
 
 ### Message Abstract Syntax
 
-Every DPOW transaction uses a constrained HL7 v2.5.1 `OML^O21` message; the response is `ORL^O22`. The static definition tables below give the abstract syntax for each message profile - identified by MSH-21 - listing each segment and segment group with its usage and cardinality `[min..max]` (`0` = optional, `*` = repeatable). Segment groups are delimited by `--- GROUP begin` and `--- GROUP end` rows and follow the standard `OML^O21` groups (PATIENT, PATIENT_VISIT, ORDER, TIMING, OBSERVATION_REQUEST, OBSERVATION, SPECIMEN). Following the HL7 abstract syntax convention used in DPIA, `[ ]` encloses an optional segment or segment group, `{ }` a repeating one, and `[{ }]` an optional repeating one; a required non-repeating group carries no delimiter. Message profiles that share the same abstract syntax are listed together.
+Every DPOW transaction uses a constrained HL7 v2.5.1 `OML^O21` message; the response is `ORL^O22`. The static definition tables below give the abstract syntax for each message profile - identified by MSH-21 - listing each segment and segment group with its usage and cardinality `[min..max]` (`0` = optional, `*` = repeatable). Segment groups are delimited by `--- GROUP begin` and `--- GROUP end` rows and follow the standard `OML^O21` groups (PATIENT, PATIENT_VISIT, ORDER, TIMING, OBSERVATION_REQUEST, OBSERVATION, SPECIMEN, CONTAINER) and `ORL^O22` groups (RESPONSE, PATIENT, ORDER). Following the HL7 abstract syntax convention used in DPIA, `[ ]` encloses an optional segment or segment group, `{ }` a repeating one, and `[{ }]` an optional repeating one; a required non-repeating group carries no delimiter. Message profiles that share the same abstract syntax are listed together.
 
 **Physical Asset Registration** - `LAB-100^IHE` with `DPOW-SPECIMEN^IHE`, `DPOW-BLOCK^IHE`, or `DPOW-SLIDE^IHE` (Physical Asset Registration [LAB-100])
 
@@ -52,14 +52,18 @@ Every DPOW transaction uses a constrained HL7 v2.5.1 `OML^O21` message; the resp
 | | --- SPECIMEN begin | R | [1..1] | |
 | SPM | Specimen | R | [1..1] | 7 |
 | [{ OBX }] | Observation/Result (fixative / embedding / stain; see A.10.1) | C | [0..*] | 7 |
-| [ SAC ] | Container Information (required for slides expected to be scanned; see A.5) | C | [0..1] | 13 |
-| [{ NTE }] | Notes and Comments (container level) | RE | [0..*] | 2 |
+| [ | --- CONTAINER begin (required for slides expected to be scanned; see A.5) | C | [0..1] | |
+| SAC | Container Information | R | [1..1] | 13 |
+| [{ NTE }] | Notes and Comments (container level)<sup>2</sup> | RE | [0..*] | 2 |
+| ] | --- CONTAINER end | | | |
 | | --- SPECIMEN end | | | |
 | | --- OBSERVATION_REQUEST end | | | |
 | | --- ORDER end | | | |
 {: .grid}
 
 Note 1: PRT is a pre-adoption from HL7 v2.7
+
+Note 2: NTE following SAC is a pre-adoption from HL7 v2.9, as in DPIA
 
 **Case Update** - `LAB-101^IHE` (Case Update [LAB-101])
 
@@ -113,7 +117,7 @@ Note 1: PRT is a pre-adoption from HL7 v2.7
 
 Note 1: ORC-1 Order Control SHALL be valued `NW`.
 
-Note 2: SPM-3 carries the parent asset identifier and SPM-2.1 the placer-assigned temporary identifier; see A.4.
+Note 2: SPM-3.1 carries the parent asset identifier and SPM-2.1 the placer-assigned temporary identifier; see A.4.
 
 **Accept Work Order** - `LAB-103^IHE` (Accept Work Order [LAB-103])
 
@@ -170,15 +174,15 @@ Note 2: SPM-2.1 carries the placer-assigned identifier and SPM-2.2 the filler-as
 | MSH | Message Header | R | [1..1] | 2 |
 | MSA | Message Acknowledgement | R | [1..1] | 2 |
 | [{ ERR }] | Error | RE | [0..*] | 2 |
-| [ | --- PATIENT begin | RE | [0..1] | |
+| [ | --- RESPONSE begin | O | [0..1] | |
+| [ | --- PATIENT begin | O | [0..1] | |
 | PID | Patient Identification | R | [1..1] | 3 |
-| ] | --- PATIENT end | | | |
-| [{ | --- ORDER begin | RE | [0..*] | |
-| ORC | Common Order<sup>1</sup> | R | [1..1] | 4 |
+| [{ | --- ORDER begin | O | [0..*] | |
+| ORC | Common Order | R | [1..1] | 4 |
 | }] | --- ORDER end | | | |
+| ] | --- PATIENT end | | | |
+| ] | --- RESPONSE end | | | |
 {: .grid}
-
-Note 1: For [LAB-102], ORC-1 Order Control conveys the PAWM's response to the work order, e.g. `OK` (accepted) or `UA` (cannot fulfil).
 
 ### A.1 MSH Segment
 
@@ -188,6 +192,8 @@ Note 1: For [LAB-102], ORC-1 Order Control conveys the PAWM's response to the wo
 | 12 | 60 | VID | R | [1..1] | - | 00012 | Version ID (2.5.1) |
 | 21 | 427 | EI | R | [1..*] | - | 01598 | Message Profile Identifier |
 {: .grid}
+
+MSH-9 SHALL carry all three components: `OML^O21^OML_O21` in the request and `ORL^O22^ORL_O22` in the acknowledgement.
 
 The first occurrence of MSH-21 SHALL carry the transaction number, e.g., `LAB-101^IHE`, following the convention of the PaLM Technical Framework (PaLM TF-2b, Appendix C.4) and DPIA. In [LAB-100], a second occurrence SHALL carry the asset type, because the transaction number alone does not distinguish specimens, blocks, and slides. The `ORL^O22` acknowledgement SHALL carry the transaction number of the message it responds to. Additional identifiers MAY follow.
 
@@ -211,12 +217,12 @@ Profile Option Identifiers identify actor options (Volume 1); they are not messa
 | SEQ | LEN | DT | Usage [LAB-100] (PAWM) | Usage [LAB-101] (PAWM / DAWM) | Usage [LAB-102] (DAWM) | Usage [LAB-103] (PAWM) | Usage [LAB-104] (IMA) | Card | TBL# | ITEM# | Element Name | Example |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | 2 | ID | R | R | R | R | R | [1..1] | 0119 | 00215 | Order Control | NW, SC, XO, CA |
-| 2 | 50<sup>1</sup> | EI | R | R | R | R | R | [1..1] | - | 00216 | Placer Order Number | PL12345 |
-| 3 | 50<sup>1</sup> | EI | R | R | R | R | R | [1..1] | - | 00217 | Filler Order Number | FL098756 |
+| 2 | 50<sup>1</sup> | EI | R | R | R | R | R | [1..1] | - | 00216 | Placer Order Number | A4486 |
+| 3 | 50<sup>1</sup> | EI | R | R | R | R | R | [1..1] | - | 00217 | Filler Order Number | B23-17890 |
 | 5 | 2 | ID | O | C | O | R | O | [0..1] | 0038 | 00219 | Order Status | IP |
 | 15 | 26 | TS | O | O | O | O | O | [0..1] | - | 00229 | Order Effective Date/Time | 20250526094900 |
 | 25 | 250 | CWE | O | C | O | O | O | [0..1] | - | 01473 | Order Status Modifier | PRE_DONE^Pre-analytical Complete^99DPOW |
-| 38 | - | EI | R | R | R | R | R | [1..1] | - | 02482 | Filler Order Group Number | S25.0001 |
+| 38 | - | EI | R | R | R | R | R | [1..1] | - | 02482 | Filler Order Group Number | B23-17890 |
 {: .grid}
 
 Note 1: The maximum length is extended from the 22 characters defined in HL7 v2.5.1 to 50 characters, to allow globally unique identifiers (such as GUIDs). DPIA makes the same extension for ORC-2, OBR-2, and OBR-3 (IHE PaLM DPIA Rev 1.5, Appendix A.1 and A.3); DPOW also applies it to ORC-3, which carries the same value as OBR-3.
@@ -240,8 +246,8 @@ Note 1: The maximum length is extended from the 22 characters defined in HL7 v2.
 
 | SEQ | LEN | DT | Usage [LAB-100] (PAWM) | Usage [LAB-101] (PAWM / DAWM) | Usage [LAB-102] (DAWM) | Usage [LAB-103] (PAWM) | Usage [LAB-104] (IMA) | Card | TBL# | ITEM# | Element Name | Example |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 2 | 50<sup>1</sup> | EI | R | R | R | R | R | [1..1] | - | 00216 | Placer Order Number | PL12345 |
-| 3 | 50<sup>1</sup> | EI | R | R | R | R | R | [1..1] | - | 00217 | Filler Order Number | FL098756 |
+| 2 | 50<sup>1</sup> | EI | R | R | R | R | R | [1..1] | - | 00216 | Placer Order Number | A4486 |
+| 3 | 50<sup>1</sup> | EI | R | R | R | R | R | [1..1] | - | 00217 | Filler Order Number | B23-17890 |
 | 4 | 250 | CE | R | R | R | R | R | [1..1] | - | 00238 | Universal Service Identifier | BREAST-BX^Breast biopsy examination^L |
 | 13 | 300 | ST | O | O | O | O | O | [0..1] | - | 00247 | Relevant Clinical Information | - |
 | 31 | 250 | CE | O | O | O | O | O | [0..*] | - | 00263 | Reason for Study | - |
@@ -260,10 +266,11 @@ Note 1: The maximum length is extended from the 22 characters defined in HL7 v2.
 
 | SEQ | LEN | DT | Usage [LAB-100] (PAWM) | Usage [LAB-102] (DAWM) | Usage [LAB-103] (PAWM) | Usage [LAB-104] (IMA) | Card | TBL# | ITEM# | Element Name | Example |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 2 | 80 | EIP | R | R | R | R | [1..1] | - | 01755 | Specimen ID | S25.0001.A.01.01 |
-| 2.1 | - | EI | R | R | R | R | [1..1] | - | - | Placer Assigned Identifier | S25.0001.A.01.01 |
-| 2.2 | - | EI | O | O | R | O | [0..1] | - | - | Filler Assigned Identifier | S25.0001.A.01.02 |
-| 3 | 80 | EIP | RE | R | O | O | [0..*] | - | 01756 | Specimen Parent IDs | S25.0001.A.01 |
+| 2 | 80 | EIP | R | R | R | R | [1..1] | - | 01755 | Specimen ID | B23-17890-A1-01 |
+| 2.1 | - | EI | R | R | R | R | [1..1] | - | - | Placer Assigned Identifier | B23-17890-A1-01 |
+| 2.2 | - | EI | O | O | R | O | [0..1] | - | - | Filler Assigned Identifier | B23-17890-A1-02 |
+| 3 | 80 | EIP | RE | R | O | O | [0..*] | - | 01756 | Specimen Parent IDs | B23-17890-A1 |
+| 3.1 | - | EI | RE | R | O | O | [0..1] | - | - | Placer Assigned Identifier | B23-17890-A1 |
 | 4 | 250 | CWE | R | R | R | R | [1..1] | 0487 | 01900 | Specimen Type | TISS^Tissue^HL70487 |
 | 6 | 250 | CWE | X | X | X | X | [0..0] | 0371 | 01758 | Specimen Additives | Not used; see OBX (A.10) |
 | 7 | 250 | CWE | O | O | O | O | [0..1] | 0488 | 01759 | Specimen Collection Method | INCBIO^Incisional biopsy^L |
@@ -275,7 +282,7 @@ Note 1: The maximum length is extended from the 22 characters defined in HL7 v2.
 | 20 | 1 | ID | O | O | O | R | [0..1] | 0136 | 01766 | Specimen Availability | Y (available) / N (de-associated) |
 | 25 | 20 | CQ | O | O | O | O | [0..1] | - | 01771 | Specimen Current Quantity | 1^number&UCUM |
 | 27 | 250 | CWE | O | O | O | O | [0..1] | - | 01773 | Container Type | (see SPM-27 value set) |
-| 30 | 250 | CX | R | R | R | R | [1..1] | - | 02314 | Accession ID | S25.0001 |
+| 30 | 250 | CX | R | R | R | R | [1..1] | - | 02314 | Accession ID | B23-17890 |
 {: .grid}
 
 > **Pre-adoption note:** SPM-30 (Accession ID) was introduced in HL7 v2.7. Its use in DPOW (targeting HL7 v2.5.1) is a pre-adoption to carry the case accession number, as in DPIA; implementations SHALL declare support for this field.
@@ -286,7 +293,7 @@ Note 1: The maximum length is extended from the 22 characters defined in HL7 v2.
 - In [LAB-102], SPM-2.1 SHALL carry the temporary identifier that the DAWM assigned to the expected new asset.
 - In [LAB-103], SPM-2.1 SHALL carry the temporary identifier from [LAB-102], and SPM-2.2 the definitive identifier that the PAWM assigned to the new asset. The [LAB-100] registration that follows carries this definitive identifier in SPM-2.1.
 
-**SPM-3** carries the ID of the parent asset:
+**SPM-3** carries the ID of the parent asset in SPM-3.1:
 
 - In [LAB-100], it SHALL carry the ID of the asset from which the registered asset was made, e.g., the specimen for a block, or the block for a slide.
 - In [LAB-102], it SHALL carry the ID of the specimen or block on which the additional work is requested.
@@ -316,9 +323,9 @@ Note 1: The maximum length is extended from the 22 characters defined in HL7 v2.
 
 | SEQ | LEN | DT | Usage | Card | TBL# | ITEM# | Element Name | Example |
 |---|---|---|---|---|---|---|---|---|
-| 2 | 80 | EI | O | [0..1] | - | 01330 | Accession Identifier | S25.0001 |
-| 3 | 80 | EI | C | [0..1] | - | 01331 | Container Identifier | S25.0001.A.01 |
-| 4 | 80 | EI | C | [0..1] | - | 01332 | Primary (parent) Container Identifier | S25.0001.A |
+| 2 | 80 | EI | O | [0..1] | - | 01330 | Accession Identifier | B23-17890 |
+| 3 | 80 | EI | C | [0..1] | - | 01331 | Container Identifier | B23-17890-A1 |
+| 4 | 80 | EI | C | [0..1] | - | 01332 | Primary (parent) Container Identifier | B23-17890-A |
 | 7 | 26 | TS | O | [0..1] | - | 01334 | Registration Date/Time | 20230822093007 |
 | 8 | 250 | CE | O | [0..1] | 0370 | 01335 | Container Status | R^Process Completed^HL70370 |
 | 15 | 250 | CE | O | [0..*] | - | 01342 | Location | HISTO-LAB-01^Histology Lab A1^L |
@@ -341,6 +348,8 @@ Note 1: The maximum length is extended from the 22 characters defined in HL7 v2.
 
 ### A.6 NTE Segment (Notes and Comments)
 
+> **Pre-adoption note:** NTE following SAC is a pre-adoption from HL7 v2.9, as in DPIA; HL7 v2.5.1 allows NTE after OBR, but not after SAC. Implementations SHALL declare support for it.
+
 | SEQ | LEN | DT | Usage | Card | TBL# | ITEM# | Element Name | Example |
 |---|---|---|---|---|---|---|---|---|
 | 2 | 8 | ID | O | [0..1] | 0105 | 00097 | Source of Comment | L |
@@ -352,9 +361,10 @@ Note 1: The maximum length is extended from the 22 characters defined in HL7 v2.
 
 | Value | Display Name | Context |
 |---|---|---|
-| *(empty)* | Order-level remark | After ORC |
-| SBOX | Specimen box comment | After SAC |
+| *(empty)* | Case comment | After OBR |
+| SPECIMEN | Specimen comment | After SAC |
 | BLOCK | Block comment | After SAC |
+| SLIDE | Slide comment | After SAC |
 {: .grid}
 
 ### A.7 TQ1 Segment (Timing/Quantity)
@@ -414,12 +424,16 @@ These OBX segments replace the former use of SPM-6, which SHALL NOT be used in D
 | SEQ | LEN | DT | Usage | Card | TBL# | ITEM# | Element Name | Notes |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 4 | SI | R | [1..1] | - | 00569 | Set ID | Sequential, starting at 1 |
-| 2 | 2 | ID | R | [1..1] | 0125 | 00570 | Value Type | CWE |
+| 2 | 2 | ID | R | [1..1] | 0125 | 00570 | Value Type | CE |
 | 3 | 250 | CE | R | [1..1] | - | 00571 | Observation Identifier | See Table A.10.1-1 |
-| 4 | 20 | ST | C | [0..1] | - | 00572 | Observation Sub-ID | Required if a stain uses more than one substance. Used to group multiple OBX segments for the same preparation step (e.g., H&E components). Common value links segments. |
-| 5 | 99999 | CWE | R | [1..1] | - | 00573 | Observation Value | SCT code for the specific substance (fixative, medium, or stain); `418731009` (No stain applied) for an unstained slide |
-| 11 | 1 | ID | R | [1..1] | 0085 | 00579 | Observation Result Status | F |
+| 4 | 20 | OG<sup>1</sup> | C | [0..1] | - | 00572 | Observation Sub-ID | Required if a stain uses more than one substance, e.g., ^1^1 and ^1^2 for H&E |
+| 5 | 99999 | CE | R | [1..1] | - | 00573 | Observation Value | SCT code for the specific substance (fixative, medium, or stain); `418731009` (No stain applied) for an unstained slide |
+| 11 | 1 | ID | R | [1..1] | 0085 | 00579 | Observation Result Status | O |
 {: .grid}
+
+Note 1: The data type OG (Observation Grouper) is a pre-adoption from HL7 v2.8.2, as in DPIA (IHE PaLM DPIA Rev 1.5, Appendix A.2). HL7 v2.5.1 uses ST.
+
+**OBX-11** SHALL be `O` (Order detail description only), as in DPIA, because these segments describe the asset and are not the result of a test.
 
 <p id="tA11.1-1" class="tableTitle"><strong>Table 2:A.10.1-1: Standard OBX-3 Codes for Specimen Preparation (aligned with DPIA)</strong></p>
 
@@ -430,29 +444,29 @@ These OBX segments replace the former use of SPM-6, which SHALL NOT be used in D
 | Stain | `8026-7` | Stain method | LN | Slide |
 {: .grid}
 
-When a stain uses more than one substance (e.g., H&E), one OBX segment SHALL be sent per substance, and all segments for that stain SHALL share a common value in OBX-4 to group them.
+When a stain uses more than one substance (e.g., H&E), one OBX segment SHALL be sent per substance, and OBX-4 SHALL group the segments: OBX-4.2 (Group) SHALL carry the same number in all segments for that stain, and OBX-4.3 (Sequence) SHALL number the segments within the group, starting from 1.
 
 OBX-3 (Observation Identifier) declares which preparation attribute the segment carries, and OBX-5 (Observation Value) carries the specific substance. For example, a formalin-fixed, paraffin-embedded, H&E-stained slide is conveyed as:
 
 ```
-OBX|1|CWE|430864009^Tissue fixative^SCT||431510009^Formalin^SCT||||||F
-OBX|2|CWE|430863003^Embedding medium^SCT||311731000^Paraffin wax^SCT||||||F
-OBX|3|CWE|8026-7^Stain method^LN|1|12710003^Hematoxylin stain^SCT||||||F
-OBX|4|CWE|8026-7^Stain method^LN|1|36879007^Water soluble eosin stain^SCT||||||F
+OBX|1|CE|430864009^Tissue fixative^SCT||431510009^Formalin^SCT||||||O
+OBX|2|CE|430863003^Embedding medium^SCT||311731000^Paraffin wax^SCT||||||O
+OBX|3|CE|8026-7^Stain method^LN|^1^1|12710003^Hematoxylin stain^SCT||||||O
+OBX|4|CE|8026-7^Stain method^LN|^1^2|36879007^Water soluble eosin stain^SCT||||||O
 ```
 
 **Unstained slides.** Every slide registration SHALL carry at least one stain OBX, so that the staining state is always stated and never inferred from a missing segment. For an unstained slide, exactly one stain OBX SHALL be sent, with OBX-5 set to `418731009^No stain applied^SCT`:
 
 ```
-OBX|3|CWE|8026-7^Stain method^LN||418731009^No stain applied^SCT||||||F
+OBX|3|CE|8026-7^Stain method^LN||418731009^No stain applied^SCT||||||O
 ```
 
-Once the slide is stained, the [LAB-100] update SHALL carry the actual stain(s) in place of this value. `418731009` is a SNOMED CT situation concept rather than a substance; it is a DPOW-specific exception to the substance codes otherwise used in OBX-5, because DPIA defines no code for an unstained slide (see Open Issue 11).
+Once the slide is stained, the [LAB-100] update SHALL carry the actual stain(s) in place of this value. The slide keeps its identifier (SPM-2.1) and its parent (SPM-3.1); see Open Issue 4. `418731009` is a SNOMED CT situation concept rather than a substance; it is a DPOW-specific exception to the substance codes otherwise used in OBX-5, because DPIA defines no code for an unstained slide (see Open Issue 11).
 
 **Method-based stain coding (under discussion).** The same OBX-3 could also carry the staining method as a single code instead of one segment per substance, which would code stained and unstained slides in the same way. An H&E-stained slide would then be conveyed as:
 
 ```
-OBX|3|CWE|8026-7^Stain method^LN||104210008^Hematoxylin and eosin stain method^SCT||||||F
+OBX|3|CE|8026-7^Stain method^LN||104210008^Hematoxylin and eosin stain method^SCT||||||O
 ```
 
 This example is informative. Until Open Issue 11 is resolved, stains SHALL be coded by substance as described above.

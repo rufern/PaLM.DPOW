@@ -19,7 +19,7 @@ Integration testing in this context is where two SUTs of paired actors test agai
 
 ## Proposed Connectathon Test Scenarios
 
-*(Draft - for discussion at PaLM TC. Pass criteria require validation - see WI-DPOW-01.)*
+*(Draft - for discussion at PaLM TC. Pass criteria depend on the confirmation of the message structure - see Open Issue 12.)*
 
 | Test ID | Description | Actors | Option | Pass Criteria |
 |---|---|---|---|---|

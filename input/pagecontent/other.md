@@ -21,7 +21,7 @@ Add the following new or modified transactions to the IHE Technical Frameworks G
 | **Case Update [LAB-101]** | Either the PAWM or the DAWM sends case-level updates to the other actor to keep the case synchronised. Conveys any case-level data or metadata; case status (conveyed via ORC-1 / ORC-5 / ORC-25) is the principal example, alongside other case-level information such as pathologist assignment. |
 | **Place Work Order [LAB-102]** | The DAWM places an order with the PAWM for additional work on a physical asset (e.g., recut, IHC, FISH). |
 | **Accept Work Order [LAB-103]** | The PAWM notifies the DAWM that a work order placed by the DAWM has been accepted and fulfilled. |
-| **Image Availability Notification [LAB-104]** | The IMA notifies the PAWM and/or DAWM that a digital whole slide image is available (or has been removed/de-associated) in the image archive. Uses `SPM-20` to indicate availability (`Y`) or de-association (`N`). |
+| **Image Availability Notification [LAB-104]** | The IMA notifies both the PAWM and the DAWM that a digital whole slide image is available (or has been removed/de-associated) in the image archive. Uses `SPM-20` to indicate availability (`Y`) or de-association (`N`). |
 {: .grid}
 
 > **Note:** All transaction numbers (LAB-100 through LAB-104) are pending formal verification by the IHE Domain Coordination Committee (DCC).

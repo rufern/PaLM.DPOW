@@ -37,7 +37,6 @@ graph LR
   IMA --> DAWM
   PAWM --> DAWM
   DAWM --> PAWM
-  DAWM --> IMA
 
   style EHR fill:#f0f0f0,stroke:#b0b0b0,color:#1a1a1a
   style SCANNER fill:#ededed,stroke:#999999,color:#1a1a1a
@@ -67,7 +66,7 @@ This guide is organized into the following sections:
    1. Place Work Order [LAB-102]
    1. Accept Work Order [LAB-103]
    1. Image Availability Notification [LAB-104]
-   1. Volume 2 Appendices - Message abstract syntax and common HL7 segment definitions
+   1. Volume 2 Appendices - Message abstract syntax, common HL7 segment definitions, and message examples
 3. Volume 3: Content Modules - *Not applicable. DPOW defines no content modules.*
 4. Volume 4: National Extensions - *Not applicable. DPOW defines no national extensions.*
 5. Other

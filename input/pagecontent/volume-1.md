@@ -150,7 +150,7 @@ The Additional Work Order Option (`DPOW-WORDER`) covers Place Work Order [LAB-10
 
 ## 1:XX.3 DPOW Required Actor Groupings
 
-An actor from this profile SHALL implement all of the required transactions in this profile **in addition to all** of the requirements for the grouped actor (Column 2).
+An actor from this profile SHALL implement all of the required transactions in this profile. Table 1:XX.3-1 lists the actors that it may be grouped with. When an actor is grouped, the requirements of the grouped actor (Column 2) also apply.
 
 <p id="tXX.3-1" class="tableTitle"><strong>Table 1:XX.3-1: DPOW - Required Actor Groupings</strong></p>
 
